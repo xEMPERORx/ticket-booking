@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from app.schema.auth import UserPasswordReset
+from app.schema.user import UserPasswordReset
 from app.models.db_model import User
 from app.error.custom_exception import UserMailExist
 from sqlalchemy import select,exists
@@ -24,7 +24,7 @@ class ResetPassword:
         try:
             token = utils.create_url_safe_token({"email": user_data.email})
 
-            redis.setex(f"reset_token:{token}", 600, user_data.email)
+            await redis.setex(f"reset_token:{token}", 600, user_data.email)
 
             link = f"http://{Config.DOMAIN}/api/v1/auth/reset/password/{token}/verify"
             html = f"""
@@ -46,7 +46,7 @@ class ResetPassword:
 
     async def reset_password(self,user_mail:UserPasswordReset):
 
-        existing_user_by_email = self.db.scalar(select(exists().where(User.email == user_mail.email)))
+        existing_user_by_email = await self.db.scalar(select(exists().where(User.email == user_mail.email)))
         if not existing_user_by_email:
             raise UserMailExist(user_mail.email)
 

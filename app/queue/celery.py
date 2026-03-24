@@ -1,23 +1,21 @@
 from celery import Celery
 from app.settings import Config
-from celery.schedules import crontab
 
-app = Celery()
+app = Celery(
+    "app_worker",
+    broker=Config.REDIS_URL,  # Ensure this is in your Config
+    backend=Config.REDIS_URL
+)
 
+# Discover tasks from your task module
 app.autodiscover_tasks(['app.queue.task'])
 app.config_from_object("app.settings")
 
 app.conf.update(
-    beat_dburi=Config.DB_URL, 
+    beat_dburi=Config.DB_URL,
     beat_schema='celery_schema',
+    worker_pool='prefork',
+    task_track_started=True,
 )
-
-app.conf.beat_schedule = {
-    'complete-expired-tasks-at-1am': {
-        'task': 'auto_complete_expired_tasks',
-        'schedule': crontab(hour=1,minute=0),
-    },
-}
-
 
 app.conf.timezone = 'Asia/Kolkata'

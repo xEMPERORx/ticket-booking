@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 from app.error.custom_exception import UserNotFound
 from app.services.verify.utils import decode_url_safe_token
 from app.models.db_model import User
@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 class VerifyMail:
 
-    def __init__(self,db:Session):
+    def __init__(self,db:AsyncSession):
          self.db = db
 
     async def verify_mail(self,token:str):
@@ -16,14 +16,14 @@ class VerifyMail:
         user_email = token_data.get("email")
 
         if user_email:
-            user = self.db.scalar(select(User).where(User.email == user_email))
+            user = await self.db.scalar(select(User).where(User.email == user_email))
 
             if not user:
                 raise UserNotFound()
 
             setattr(user, "is_verified",True)
-            self.db.commit()
-            
+            await self.db.commit()
+
             return JSONResponse(
                 content={"message": "Account verified successfully"},
                 status_code=status.HTTP_200_OK,
