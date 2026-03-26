@@ -1,45 +1,22 @@
-from datetime import datetime
-
-from sqlalchemy import update
-
-from app.core.config import Status
-from app.database.db import SessionLocal
-from app.models.db_model import Task
+import asyncio
 from app.queue.celery import app
 from app.services.verify import mail_config
 from app.services.verify.mail_config import create_message
-from asgiref.sync import async_to_sync
 
-@app.task()
+@app.task(name="send_email_bg")
 def send_email_bg(recipients: list[str], subject: str, body: str):
-
+    # 1. Prepare the message
     message = create_message(recipients=recipients, subject=subject, body=body)
 
-    async_to_sync(mail_config.mail.send_message)(message)
-    print("Email sent")
+    # 2. Define an internal async function to handle the mail sending
+    async def _send():
+        await mail_config.mail.send_message(message)
 
-
-
-@app.task(name="auto_complete_expired_tasks")
-def auto_complete_expired_tasks():
-    db = SessionLocal()
+    # 3. Use asyncio.run to execute the async function in a sync worker
     try:
-        now = datetime.now()
-
-        stmt = (
-            update(Task)
-            .where(
-                Task.status == Status.PROGRESS,
-                Task.end_date < now
-            )
-            .values(status=Status.COMPLETED)
-        )
-
-        result = db.execute(stmt)
-        db.commit()
-        print(f"Cleanup: {result.rowcount} tasks moved to COMPLETE.")
+        asyncio.run(_send())
+        print(f"Email sent to {recipients}")
     except Exception as e:
-        db.rollback()
-        print(f"Cleanup failed: {e}")
-    finally:
-        db.close()
+        print(f"Failed to send email: {e}")
+        # Optional: retry the task
+        # raise self.retry(exc=e)

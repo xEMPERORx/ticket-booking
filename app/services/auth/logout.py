@@ -7,12 +7,12 @@ class LogoutUser:
     def __init__(self, db: Session):
         self.db = db
 
-    def logout(self, refresh_token: str, response: Response):
-        
-        self.db.execute(
+    async def logout(self, refresh_token: str, response: Response):
+
+        await self.db.execute(
             delete(RefreshToken).where(RefreshToken.token == refresh_token)
         )
-        self.db.commit()
+        await self.db.commit()
 
         response.delete_cookie(
             key="refresh_token",

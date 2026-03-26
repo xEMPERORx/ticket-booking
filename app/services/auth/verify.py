@@ -1,4 +1,4 @@
-from app.error.custom_exception import InvalidToken, UserNotFound
+from app.error.custom_exception import InvalidToken
 
 from app.services.auth.auth import  verify_token,verify_refresh_token
 

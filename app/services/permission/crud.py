@@ -1,12 +1,12 @@
-from sqlalchemy.orm import Session
 from sqlalchemy import select
 from fastapi import HTTPException, status
 from app.models.db_model import Permission
 from app.schema.permission import PermissionCreate, PermissionUpdate
+from sqlalchemy.ext.asyncio import AsyncSession
 
-def get_permission(db: Session, permission_id: int) -> Permission:
+async def get_permission(db: AsyncSession, permission_id: int) -> Permission:
     stmt = select(Permission).where(Permission.id == permission_id)
-    db_permission = db.scalar(stmt)
+    db_permission = await db.scalar(stmt)
 
     if not db_permission:
         raise HTTPException(
@@ -15,8 +15,8 @@ def get_permission(db: Session, permission_id: int) -> Permission:
         )
     return db_permission
 
-def create_permission(db: Session, permission: PermissionCreate) -> Permission:
-    existing = db.scalar(select(Permission).where(Permission.name == permission.name))
+async def create_permission( db: AsyncSession, permission: PermissionCreate) -> Permission:
+    existing = await db.scalar(select(Permission).where(Permission.name == permission.name))
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -25,26 +25,26 @@ def create_permission(db: Session, permission: PermissionCreate) -> Permission:
 
     db_permission = Permission(name=permission.name)
     db.add(db_permission)
-    db.commit()
-    db.refresh(db_permission)
+    await db.commit()
+    await db.refresh(db_permission)
     return db_permission
 
-def update_permission(db: Session, permission_id: int, permission_update: PermissionUpdate) -> Permission:
+async def update_permission(db: AsyncSession, permission_id: int, permission_update: PermissionUpdate) -> Permission:
     db_permission = get_permission(db, permission_id)
     update_data = permission_update.model_dump(exclude_unset=True)
 
     for key, value in update_data.items():
         setattr(db_permission, key, value)
 
-    db.commit()
-    db.refresh(db_permission)
+    await db.commit()
+    await db.refresh(db_permission)
     return db_permission
 
-def delete_permission(db: Session, permission_id: int) -> None:
+async def delete_permission(db: AsyncSession, permission_id: int) -> None:
     db_permission = get_permission(db, permission_id)
     db.delete(db_permission)
-    db.commit()
+    await db.commit()
 
-def get_all_permissions(db: Session, skip: int, limit: int) -> list[Permission]:
+async def get_all_permissions(db: AsyncSession, skip: int, limit: int) -> list[Permission]:
     stmt = select(Permission).offset(skip).limit(limit)
-    return db.scalars(stmt).all()
+    return await db.scalars(stmt).all()

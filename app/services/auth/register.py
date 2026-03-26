@@ -1,11 +1,11 @@
 from sqlalchemy.orm import Session
-from app.schema.auth import UserRegister,UserResponse
+from app.schema.user import UserRegister,UserResponse
 from app.models.db_model import User
 from app.error.custom_exception import UsernameExist,UserMailExist
 from app.services.auth.auth import get_password_hash
 from sqlalchemy import select,exists
 from fastapi import BackgroundTasks
-from app.services.verify import mail_config,utils
+from app.services.verify import utils
 import uuid
 from app.settings import Config
 import logging
@@ -36,11 +36,11 @@ class RegisterUser:
 
 
     async def register(self,user_data:UserRegister):
-        existing_user_by_username = self.db.scalar(select(exists().where(User.username == user_data.username)))
+        existing_user_by_username = await self.db.scalar(select(exists().where(User.username == user_data.username)))
         if existing_user_by_username:
             raise UsernameExist(user_data.username)
 
-        existing_user_by_email = self.db.scalar(select(exists().where(User.email == user_data.email)))
+        existing_user_by_email = await self.db.scalar(select(exists().where(User.email == user_data.email)))
         if existing_user_by_email:
             raise UserMailExist(user_data.email)
 
@@ -55,8 +55,8 @@ class RegisterUser:
 
 
         self.db.add(new_user)
-        self.db.commit()
-        self.db.refresh(new_user)
+        await self.db.commit()
+        await self.db.refresh(new_user)
 
         self.send_mail(user_data)
 

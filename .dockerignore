@@ -1,0 +1,31 @@
+# Git
+.git
+.gitignore
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.tox/
+.venv/
+env/
+venv/
+.env
+
+# Project specific
+app.log
+*.db
+*.sqlite3
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Docker/IDE
+Dockerfile
+.dockerignore
+.vscode/
+.idea/
+.DS_Store

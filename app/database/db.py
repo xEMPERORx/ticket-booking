@@ -1,9 +1,9 @@
 from collections.abc import AsyncGenerator
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.ext.asyncio import AsyncSession,create_async_engine,async_sessionmaker
+from app.settings import Config
 
-
-DATABASE_URL =
+DATABASE_URL = Config.DB_URL
 
 class Base(DeclarativeBase):
     pass

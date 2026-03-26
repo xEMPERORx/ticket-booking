@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import delete
-from app.schema.auth import TokenResponse,TokenRefreshRequest
+from app.schema.user import TokenResponse,TokenRefreshRequest
 from app.models.db_model import RefreshToken
 from app.services.auth.auth import create_access_token,create_refresh_token
 from sqlalchemy import select
@@ -17,16 +17,16 @@ class Refresh:
         self.db = db
 
 
-    def refresh(self, payload: TokenRefreshRequest):
+    async def refresh(self, payload: TokenRefreshRequest):
 
-        db_token = self.db.scalar(select(RefreshToken).where(RefreshToken.token == payload.refresh_token))
+        db_token = await self.db.scalar(select(RefreshToken).where(RefreshToken.token == payload.refresh_token))
 
         if not db_token:
             raise HTTPException(status_code=401, detail="Invalid refresh token")
 
         if db_token.is_revoked:
-            self.db.execute(delete(RefreshToken).where(RefreshToken.user_id == db_token.user_id))
-            self.db.commit()
+            await self.db.execute(delete(RefreshToken).where(RefreshToken.user_id == db_token.user_id))
+            await self.db.commit()
             raise HTTPException(
                 status_code=403,
                 detail="Security breach detected. All sessions invalidated. Please login again."
@@ -34,7 +34,7 @@ class Refresh:
 
         if db_token.expires_at < datetime.utcnow():
             self.db.delete(db_token)
-            self.db.commit()
+            await self.db.commit()
             raise HTTPException(status_code=401, detail="Refresh token expired")
 
         db_token.is_revoked = True
@@ -51,7 +51,7 @@ class Refresh:
         )
 
         self.db.add(new_db_token)
-        self.db.commit()
+        await self.db.commit()
 
         return TokenResponse(
             access_token=new_access_token,
