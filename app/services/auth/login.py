@@ -20,11 +20,12 @@ class LoginUser:
 
         user = await self.db.scalar(select(User).where(User.username == form_data.username))
 
-        if user.is_verified == False:
-            raise UserNotVerified()
 
         if not user or not verify_password(form_data.password, user.password):
             raise UserUnauthenticated()
+        
+        if user.is_verified == False:
+            raise UserNotVerified()
 
         access_token = create_access_token({"id":str(user.id)})
         refresh_token = create_refresh_token({"id":str(user.id)})
