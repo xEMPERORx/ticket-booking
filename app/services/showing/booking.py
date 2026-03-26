@@ -1,9 +1,9 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import UUID, update, and_
+from sqlalchemy import UUID, select, update, and_
 from fastapi import HTTPException
-from app.models.db_model import Booking, ShowSeat, BookingStatus
+from app.models.db_model import Booking, Movie, Show, ShowSeat, BookingStatus, Theater, User
 import redis.asyncio as redis
-
+from app.services.ticket_mail import send_booking_mail
 class BookingService:
     def __init__(self, db: AsyncSession, redis_client: redis.Redis):
         self.db = db
@@ -51,11 +51,36 @@ class BookingService:
             self.db.add(new_booking)
 
 
-            await self.redis.json().set(map_key, f"$.{seat_number}.status", "booked")
+            user_res = await self.db.execute(select(User.email).where(User.id == user_id))
+            user_email = user_res.scalar()
 
+            # Fetch Show and Movie details
+            show_query = (
+                select(Show.start_time, Show.base_price, Movie.title)
+                .join(Movie, Movie.id == Show.movie_id)
+                .where(Show.id == show_id)
+            )
+            show_res = await self.db.execute(show_query)
+            start_time, price, movie_title = show_res.fetchone()
+
+
+
+            await self.redis.json().set(map_key, f"$.{seat_number}.status", "booked")
             await self.db.commit()
             await self.db.refresh(new_booking)
             await self.redis.delete(lock_key)
+            formatted_time = start_time.strftime("%A, %d %b at %I:%M %p")
+
+
+            send_booking_mail(
+                email=user_email,
+                booking_id=new_booking.id,
+                movie_title=movie_title,
+                show_time=formatted_time,
+                seat_number=seat_number,
+                price=float(price)
+            )
+
 
             return new_booking
 

@@ -29,7 +29,7 @@ class SeatLockService:
 
             raise HTTPException(
                 status_code=409,
-                detail="Seat is currently being held by another user"
+                detail="Seat is currently Not available"
             )
 
 
