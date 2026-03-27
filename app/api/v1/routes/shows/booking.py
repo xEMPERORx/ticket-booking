@@ -16,7 +16,6 @@ router = APIRouter(tags=["book"])
 @router.post("/lock/{show_id}/{seat_no}/{seat_number}", status_code=status.HTTP_200_OK)
 async def lock_seat_endpoint(
     show_id: int,
-    show_seat_id:int,
     seat_number:str,
     redis_client: Annotated[redis.Redis, Depends(redis_connect)],
     current_user: Annotated[dict, Depends(get_current_user)]
@@ -27,7 +26,6 @@ async def lock_seat_endpoint(
 
     return await service.lock_seat(
         show_id=show_id,
-        show_seat_id=show_seat_id,
         seat_number=seat_number,
         user_id= str(current_user.id)
     )
@@ -44,6 +42,5 @@ async def confirm_booking(
     return await service.finalize_booking(
         user_id=user.id,
         show_id=booking_data.show_id,
-        show_seat_id=booking_data.show_seat_id,
         seat_number=booking_data.seat_number
     )

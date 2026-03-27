@@ -9,18 +9,25 @@ class BookingService:
         self.db = db
         self.redis = redis_client
 
-    async def finalize_booking(self, user_id: UUID, show_id: int, show_seat_id: int, seat_number: str):
-        """Finalize the movie booking of the locked seat"""
+    async def finalize_booking(self, user_id: UUID, show_id: int, seat_number: str):
+        """Finalize the movie booking of the locked seat using seat_number lookup"""
 
-        lock_key = f"seat_lock:{show_id}:{show_seat_id}"
         map_key = f"seat_map:{show_id}"
 
+        seat_data = await self.redis.json().get(map_key, f"$.{seat_number}")
+        if not seat_data:
+            raise HTTPException(status_code=404, detail="Seat definition not found")
+
+        seat_info = seat_data[0]
+        show_seat_id = seat_info["id"]
+
+        lock_key = f"seat_lock:{show_id}:{show_seat_id}"
         current_holder = await self.redis.get(lock_key)
 
         if not current_holder or current_holder != str(user_id):
             raise HTTPException(
                 status_code=403,
-                detail="Seat lock expired or you do not own this reservation"
+                detail="Seat lock expired"
             )
 
         try:
@@ -40,7 +47,7 @@ class BookingService:
             updated_id = result.scalar_one_or_none()
 
             if not updated_id:
-                raise HTTPException(status_code=400, detail="Seat already booked by another user")
+                raise HTTPException(status_code=400, detail="Seat is already booked ")
 
             new_booking = Booking(
                 user_id=user_id,
@@ -50,11 +57,9 @@ class BookingService:
             )
             self.db.add(new_booking)
 
-
             user_res = await self.db.execute(select(User.email).where(User.id == user_id))
             user_email = user_res.scalar()
 
-            # Fetch Show and Movie details
             show_query = (
                 select(Show.start_time, Show.base_price, Movie.title)
                 .join(Movie, Movie.id == Show.movie_id)
@@ -63,15 +68,13 @@ class BookingService:
             show_res = await self.db.execute(show_query)
             start_time, price, movie_title = show_res.fetchone()
 
-
-
             await self.redis.json().set(map_key, f"$.{seat_number}.status", "booked")
+            await self.redis.delete(lock_key)
+
             await self.db.commit()
             await self.db.refresh(new_booking)
-            await self.redis.delete(lock_key)
+
             formatted_time = start_time.strftime("%A, %d %b at %I:%M %p")
-
-
             send_booking_mail(
                 email=user_email,
                 booking_id=new_booking.id,
@@ -81,9 +84,8 @@ class BookingService:
                 price=float(price)
             )
 
-
             return new_booking
 
         except Exception as e:
             await self.db.rollback()
-            raise HTTPException(status_code=500, detail=f"Booking failed: {str(e)}")
+            raise HTTPException(status_code=500, detail="Booking failed")
