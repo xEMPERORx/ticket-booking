@@ -58,7 +58,7 @@ class RegisterUser:
         await self.db.commit()
         await self.db.refresh(new_user)
 
-        self.send_mail(user_data)
+        # self.send_mail(user_data)
 
         return {
             "message":"Account Created Successfully! Check mail to verify your Account",

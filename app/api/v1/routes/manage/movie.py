@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Annotated, List
-
 from app.core.dependencies import permission_required
 from app.database.db import get_db
 from app.schema.manage import MovieCreate, MovieOut

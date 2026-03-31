@@ -30,7 +30,7 @@ async def create_permission( db: AsyncSession, permission: PermissionCreate) -> 
     return db_permission
 
 async def update_permission(db: AsyncSession, permission_id: int, permission_update: PermissionUpdate) -> Permission:
-    db_permission = get_permission(db, permission_id)
+    db_permission = await get_permission(db, permission_id)
     update_data = permission_update.model_dump(exclude_unset=True)
 
     for key, value in update_data.items():
@@ -41,10 +41,11 @@ async def update_permission(db: AsyncSession, permission_id: int, permission_upd
     return db_permission
 
 async def delete_permission(db: AsyncSession, permission_id: int) -> None:
-    db_permission = get_permission(db, permission_id)
-    db.delete(db_permission)
+    db_permission = await get_permission(db, permission_id)
+    await db.delete(db_permission)
     await db.commit()
 
 async def get_all_permissions(db: AsyncSession, skip: int, limit: int) -> list[Permission]:
     stmt = select(Permission).offset(skip).limit(limit)
-    return await db.scalars(stmt).all()
+    result = await db.scalars(stmt)
+    return result.all()

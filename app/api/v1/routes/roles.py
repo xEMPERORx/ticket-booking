@@ -31,7 +31,7 @@ async def update_role_endpoint(role_id: int, role: RoleUpdate,  db: Annotated[As
 
 @router.delete("/{role_id}", status_code=204,dependencies=[Depends(permission_required("role:delete"))])
 async def delete_role_endpoint(role_id: int,  db: Annotated[AsyncSession, Depends(get_db)]):
-    delete_role(db, role_id)
+    await delete_role(db, role_id)
 
 @router.get("/", response_model=list[Role],dependencies=[Depends(permission_required("role:read"))])
 async def read_roles(db: Annotated[AsyncSession, Depends(get_db)],skip: int = 0, limit: int = 10):

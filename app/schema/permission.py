@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class PermissionBase(BaseModel):
     name: str
@@ -10,7 +10,5 @@ class PermissionUpdate(PermissionBase):
     pass
 
 class PermissionResponse(PermissionBase):
+    model_config = ConfigDict(from_attributes=True) 
     id: int
-
-    class Config:
-        from_attributes = True
