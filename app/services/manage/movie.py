@@ -1,8 +1,10 @@
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from app.core.esclient import es_client
 from app.models.db_model import Movie
 from app.schema.manage import MovieCreate
+
 
 class MovieService:
     def __init__(self, db: AsyncSession):
@@ -20,6 +22,29 @@ class MovieService:
         self.db.add(new_movie)
         await self.db.commit()
         await self.db.refresh(new_movie)
+
+        try:
+            movie_doc = {
+                "id": new_movie.id,
+                "type": "movie",
+                "name": new_movie.title,
+                "genre": new_movie.genre,
+                "rating": new_movie.rating,
+                "language": new_movie.language,
+                "created_at": new_movie.created_at.isoformat() if hasattr(new_movie, 'created_at') else None
+            }
+
+            await es_client.index(
+                index="search_index",
+                id=f"movie_{new_movie.id}",
+                document=movie_doc,
+                refresh=True
+            )
+
+        except Exception as e:
+
+            print(f"Failed to index movie in Elasticsearch: {e}")
+
         return new_movie
 
 

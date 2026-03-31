@@ -57,7 +57,7 @@ class User(Base):
     password: Mapped[str] = mapped_column(String, nullable=False)
     is_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
-    # Relationships
+
     roles = relationship("Role", secondary=user_roles, back_populates="users")
     bookings: Mapped[list["Booking"]] = relationship("Booking", back_populates="user")
 
@@ -71,7 +71,6 @@ class Movie(Base):
     genre: Mapped[str] = mapped_column(String(100))
     rating: Mapped[str] = mapped_column(String(10))
 
-    # Relationships
     shows: Mapped[list["Show"]] = relationship("Show", back_populates="movie")
 
 
@@ -82,7 +81,6 @@ class Theater(Base):
     city: Mapped[str] = mapped_column(String(100), index=True)
     address: Mapped[str] = mapped_column(String(500))
 
-    # Relationships
     screens: Mapped[list["Screen"]] = relationship("Screen", back_populates="theater")
     shows: Mapped[list["Show"]] = relationship("Show", back_populates="theater")
 
@@ -94,7 +92,6 @@ class Screen(Base):
     screen_no: Mapped[int] = mapped_column()
     capacity: Mapped[int] = mapped_column()
 
-    # Relationships
     theater: Mapped["Theater"] = relationship("Theater", back_populates="screens")
     seats: Mapped[list["SeatMaster"]] = relationship("SeatMaster", back_populates="screen")
     shows: Mapped[list["Show"]] = relationship("Show", back_populates="screen")
@@ -109,7 +106,6 @@ class SeatMaster(Base):
     column_no: Mapped[int] = mapped_column()
     seat_type: Mapped[str] = mapped_column(String(20), default="SILVER")
 
-    # Relationships
     screen: Mapped["Screen"] = relationship("Screen", back_populates="seats")
     show_seats: Mapped[list["ShowSeat"]] = relationship("ShowSeat", back_populates="seat_master")
 
@@ -124,7 +120,6 @@ class Show(Base):
     end_time: Mapped[datetime] = mapped_column()
     base_price: Mapped[float] = mapped_column(Numeric(10, 2))
 
-    # Relationships
     movie: Mapped["Movie"] = relationship("Movie", back_populates="shows")
     theater: Mapped["Theater"] = relationship("Theater", back_populates="shows")
     screen: Mapped["Screen"] = relationship("Screen", back_populates="shows")
@@ -140,13 +135,12 @@ class ShowSeat(Base):
     is_reserved: Mapped[bool] = mapped_column(default=False)
     version: Mapped[int] = mapped_column(default=1)
 
-    # Relationships
     show: Mapped["Show"] = relationship("Show", back_populates="show_seats")
     seat_master: Mapped["SeatMaster"] = relationship("SeatMaster", back_populates="show_seats")
     booking: Mapped["Booking"] = relationship("Booking", back_populates="seat")
 
     __table_args__ = (UniqueConstraint('show_id', 'seat_master_id', name='_show_seat_uc'),)
-
+ 
 
 class Booking(Base):
     __tablename__ = "bookings"
@@ -157,7 +151,6 @@ class Booking(Base):
     status: Mapped[BookingStatus] = mapped_column(Enum(BookingStatus), default=BookingStatus.CONFIRMED)
     booked_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
 
-    # Relationships
     user: Mapped["User"] = relationship("User", back_populates="bookings")
     show: Mapped["Show"] = relationship("Show", back_populates="bookings")
     seat: Mapped["ShowSeat"] = relationship("ShowSeat", back_populates="booking")

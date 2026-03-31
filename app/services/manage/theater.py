@@ -1,8 +1,10 @@
 from fastapi import HTTPException,status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from app.core.esclient import es_client
 from app.models.db_model import Theater
 from app.schema.manage import TheaterCreate, TheaterUpdate
+
 
 class TheaterService:
     def __init__(self, db: AsyncSession):
@@ -18,6 +20,27 @@ class TheaterService:
         self.db.add(new_theater)
         await self.db.commit()
         await self.db.refresh(new_theater)
+        try:
+            theater_doc = {
+                "id": new_theater.id,
+                "type": "theater",
+                "name": new_theater.name,
+                "city": new_theater.city,
+                "address": new_theater.address
+            }
+
+
+            await es_client.index(
+                index="search_index",
+                id=f"theater_{new_theater.id}",
+                document=theater_doc,
+                refresh=True
+            )
+            
+        except Exception as e:
+
+            print(f"Failed to index theater {new_theater.name}: {e}")
+
         return new_theater
 
     async def get_theater_by_id(self, theater_id: int):

@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     REDIS_HOST :str
     REDIS_PORT:int
     REDIS_URL :str
+    ELASTICSEARCH_URL:str
     beat_dburi :str = "postgresql://postgres:Thokasur%402004@localhost:5432/fastapi_todo"
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
