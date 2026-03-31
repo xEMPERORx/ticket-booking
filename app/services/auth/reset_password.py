@@ -1,13 +1,11 @@
-from sqlalchemy.orm import Session
 from app.schema.user import UserPasswordReset
-from app.models.db_model import User
 from app.error.custom_exception import UserMailExist
-from sqlalchemy import select,exists
 from fastapi import BackgroundTasks
 from app.services.verify import mail_config,utils
 from app.settings import Config
 import logging
 from app.database.redis_db import redis_connect
+from app.repositories.auth.user import UserRepository
 
 redis = redis_connect()
 
@@ -16,8 +14,8 @@ logger = logging.getLogger("todo")
 
 class ResetPassword:
 
-    def __init__(self,db:Session,bg_task:BackgroundTasks):
-        self.db = db
+    def __init__(self,user_repo: UserRepository,bg_task:BackgroundTasks):
+        self.user_repo = user_repo
         self.bg_task = bg_task
 
     async def send_mail(self,user_data):
@@ -46,7 +44,7 @@ class ResetPassword:
 
     async def reset_password(self,user_mail:UserPasswordReset):
 
-        existing_user_by_email = await self.db.scalar(select(exists().where(User.email == user_mail.email)))
+        existing_user_by_email = await self.user_repo.exists_by_email(user_mail.email)
         if not existing_user_by_email:
             raise UserMailExist(user_mail.email)
 

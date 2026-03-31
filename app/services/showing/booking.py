@@ -1,12 +1,13 @@
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import UUID, select, update, and_
+from sqlalchemy import UUID
 from fastapi import HTTPException
-from app.models.db_model import Booking, Movie, Show, ShowSeat, BookingStatus, Theater, User
 import redis.asyncio as redis
+from app.repositories.showing.booking import BookingRepository
 from app.services.ticket_mail import send_booking_mail
+
+
 class BookingService:
-    def __init__(self, db: AsyncSession, redis_client: redis.Redis):
-        self.db = db
+    def __init__(self, repo: BookingRepository, redis_client: redis.Redis):
+        self.repo = repo
         self.redis = redis_client
 
     async def finalize_booking(self, user_id: UUID, show_id: int, seat_number: str):
@@ -31,48 +32,23 @@ class BookingService:
             )
 
         try:
-            stmt = (
-                update(ShowSeat)
-                .where(
-                    and_(
-                        ShowSeat.id == show_seat_id,
-                        ShowSeat.is_reserved == False
-                    )
-                )
-                .values(is_reserved=True)
-                .returning(ShowSeat.id)
-            )
-
-            result = await self.db.execute(stmt)
-            updated_id = result.scalar_one_or_none()
+            updated_id = await self.repo.reserve_show_seat(show_seat_id)
 
             if not updated_id:
                 raise HTTPException(status_code=400, detail="Seat is already booked ")
 
-            new_booking = Booking(
-                user_id=user_id,
-                show_id=show_id,
-                seat_id=show_seat_id,
-                status=BookingStatus.CONFIRMED
-            )
-            self.db.add(new_booking)
+            new_booking = await self.repo.create_booking(user_id, show_id, show_seat_id)
 
-            user_res = await self.db.execute(select(User.email).where(User.id == user_id))
-            user_email = user_res.scalar()
+            user_email = await self.repo.get_user_email(user_id)
 
-            show_query = (
-                select(Show.start_time, Show.base_price, Movie.title)
-                .join(Movie, Movie.id == Show.movie_id)
-                .where(Show.id == show_id)
-            )
-            show_res = await self.db.execute(show_query)
-            start_time, price, movie_title = show_res.fetchone()
+            show_payload = await self.repo.get_show_mail_payload(show_id)
+            start_time, price, movie_title = show_payload
 
             await self.redis.json().set(map_key, f"$.{seat_number}.status", "booked")
             await self.redis.delete(lock_key)
 
-            await self.db.commit()
-            await self.db.refresh(new_booking)
+            await self.repo.commit()
+            await self.repo.refresh_booking(new_booking)
 
             formatted_time = start_time.strftime("%A, %d %b at %I:%M %p")
             send_booking_mail(
@@ -87,5 +63,5 @@ class BookingService:
             return new_booking
 
         except Exception as e:
-            await self.db.rollback()
+            await self.repo.rollback()
             raise HTTPException(status_code=500, detail="Booking failed")

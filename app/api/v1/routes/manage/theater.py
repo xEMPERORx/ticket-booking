@@ -1,9 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import APIRouter, Depends, status, Query
 from typing import Annotated, List
 
-from app.core.dependencies import permission_required
-from app.database.db import get_db
+from app.core.dependency_factory import get_theater_service
 from app.schema.manage import TheaterCreate, TheaterOut, TheaterUpdate
 from app.services.manage.theater import TheaterService
 
@@ -12,34 +10,34 @@ router = APIRouter(tags=["Theaters"])
 @router.post("/", response_model=TheaterOut, status_code=status.HTTP_201_CREATED)
 async def add_theater(
     theater: TheaterCreate,
-    db: Annotated[AsyncSession, Depends(get_db)]
+    theater_service: Annotated[TheaterService, Depends(get_theater_service)]
 ):
-    return await TheaterService(db).create_theater(theater)
+    return await theater_service.create_theater(theater)
 
 @router.get("/{theater_id}", response_model=TheaterOut)
 async def read_theater(
     theater_id: int,
-    db: Annotated[AsyncSession, Depends(get_db)]
+    theater_service: Annotated[TheaterService, Depends(get_theater_service)]
 ):
-    return await TheaterService(db).get_theater_by_id(theater_id)
+    return await theater_service.get_theater_by_id(theater_id)
 
 @router.get("/", response_model=List[TheaterOut])
 async def list_theaters(
-    db: Annotated[AsyncSession, Depends(get_db)],
+    theater_service: Annotated[TheaterService, Depends(get_theater_service)],
     city: str = Query(None, description="Filter theaters by city"),
     skip: int = 0,
     limit: int = 20
 ):
     if city:
-        return await TheaterService(db).get_theaters_by_city(city)
-    return await TheaterService(db).list_all_theaters(skip=skip, limit=limit)
+        return await theater_service.get_theaters_by_city(city)
+    return await theater_service.list_all_theaters(skip=skip, limit=limit)
 
 
 @router.patch("/{theater_id}", response_model=TheaterOut)
 async def patch_theater(
     theater_id: int,
     theater_update: TheaterUpdate,
-    db: Annotated[AsyncSession, Depends(get_db)]
+    theater_service: Annotated[TheaterService, Depends(get_theater_service)]
 ):
 
-   return await TheaterService(db).update_theater(theater_id, theater_update)
+   return await theater_service.update_theater(theater_id, theater_update)

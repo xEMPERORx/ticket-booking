@@ -1,18 +1,14 @@
-from sqlalchemy.orm import Session
 from fastapi import Response
-from app.models.db_model import RefreshToken
-from sqlalchemy import delete
+from app.repositories.auth.token import RefreshTokenRepository
 
 class LogoutUser:
-    def __init__(self, db: Session):
-        self.db = db
+    def __init__(self, token_repo: RefreshTokenRepository):
+        self.token_repo = token_repo
 
     async def logout(self, refresh_token: str, response: Response):
 
-        await self.db.execute(
-            delete(RefreshToken).where(RefreshToken.token == refresh_token)
-        )
-        await self.db.commit()
+        if refresh_token:
+            await self.token_repo.delete_by_token(refresh_token)
 
         response.delete_cookie(
             key="refresh_token",

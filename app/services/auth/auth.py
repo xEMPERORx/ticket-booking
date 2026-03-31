@@ -3,14 +3,14 @@ from fastapi.security import OAuth2PasswordBearer
 import jwt
 from datetime import datetime, timedelta
 from app.settings import Config
-from app.models.db_model import User
 from fastapi import Depends
-from sqlalchemy import select
-from app.database.db import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
+from app.database.db import get_db
+from app.models.db_model import User
 from typing import Optional
 from app.error.custom_exception import InvalidToken, UserNotFound
 from app.core.logg import log_function
+from app.repositories.auth.user import UserRepository
 import uuid
 
 SECRET_KEY = Config.SECRET_KEY
@@ -103,7 +103,10 @@ def verify_refresh_token(token: str):
 
 
 @log_function
-async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)):
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db),
+):
     """
         Dependency function to extract and verify the token from Authorization header.
     """
@@ -111,7 +114,8 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
     if user_id is None:
         raise InvalidToken()
 
-    user = await db.scalar(select(User).where(User.id == user_id))
+    user_repo = UserRepository(db)
+    user = await user_repo.get_by_id(user_id)
     if user is None:
         raise UserNotFound(user_id)
     return user

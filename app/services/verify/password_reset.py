@@ -1,21 +1,19 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from app.error.custom_exception import UserNotFound
 from app.schema.user import UserNewPassword
 from app.services.auth.auth import get_password_hash
 from app.services.verify.utils import decode_url_safe_token
-from app.models.db_model import User
 from fastapi.responses import JSONResponse
 from fastapi import HTTPException, status
-from sqlalchemy import select
 from app.database.redis_db import redis_connect
+from app.repositories.auth.user import UserRepository
 
 redis = redis_connect()
 
 
 class PasswordReset:
 
-    def __init__(self,db:AsyncSession):
-         self.db = db
+    def __init__(self,user_repo: UserRepository):
+         self.user_repo = user_repo
 
     async def verify_password(self,token:str,user_data:UserNewPassword):
         stored_email = await redis.get(f"reset_token:{token}")
@@ -26,7 +24,7 @@ class PasswordReset:
         user_email = token_data.get("email")
 
         if user_email:
-            user = await self.db.scalar(select(User).where(User.email == user_email))
+            user = await self.user_repo.get_by_email(user_email)
 
             if not user:
                 raise UserNotFound()
@@ -37,8 +35,7 @@ class PasswordReset:
 
             hashed_password = get_password_hash(user_data.new_password)
 
-            setattr(user, "password",hashed_password)
-            await self.db.commit()
+            await self.user_repo.set_password(user, hashed_password)
             await redis.delete(f"reset_token:{token}")
             return JSONResponse(
                 content={"message": "Account Password Reset Successfully"},

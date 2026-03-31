@@ -1,12 +1,10 @@
 import redis.asyncio as redis
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 from fastapi import HTTPException
-from app.models.db_model import ShowSeat, SeatMaster
+from app.repositories.showing.show_seat import ShowSeatRepository
 
 class ShowSeatService:
-    def __init__(self, db: AsyncSession, redis_client: redis.Redis):
-        self.db = db
+    def __init__(self, repo: ShowSeatRepository, redis_client: redis.Redis):
+        self.repo = repo
         self.redis = redis_client
 
     async def get_seating_map(self, show_id: int):
@@ -16,14 +14,7 @@ class ShowSeatService:
         seat_data = await self.redis.json().get(map_key)
 
         if not seat_data:
-
-            query = (
-                select(SeatMaster.seat_number, ShowSeat.id, ShowSeat.is_reserved)
-                .join(ShowSeat, ShowSeat.seat_master_id == SeatMaster.id)
-                .where(ShowSeat.show_id == show_id)
-            )
-            result = await self.db.execute(query)
-            rows = result.all()
+            rows = await self.repo.get_show_seat_rows(show_id)
 
             if not rows:
                 raise HTTPException(status_code=404, detail="No seats found")
