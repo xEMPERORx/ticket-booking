@@ -6,7 +6,6 @@ from app.settings import Config
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.db import get_db
-from app.models.db_model import User
 from typing import Optional
 from app.error.custom_exception import InvalidToken, UserNotFound
 from app.core.logg import log_function
@@ -41,16 +40,17 @@ def get_password_hash(password: str) -> str:
 
 
 @log_function
-def create_access_token(subject: dict , expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(subject: dict , expires_delta: Optional[timedelta] = None,auth_method="password") -> str:
     """
     Create a JWT access token with an expiration time.
     """
+    to_encode = subject.copy()
     if expires_delta is not None:
         expires = datetime.utcnow() + expires_delta
     else:
         expires = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
 
-    to_encode = {"exp": expires, "user": subject}
+    to_encode.update({"exp": expires, "auth_method":auth_method})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, ALGORITHM)
     return encoded_jwt
 
@@ -77,12 +77,13 @@ def verify_token(token: str):
     """
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM] if ALGORITHM else ["HS256"])
-        user = payload.get("user")
-        if user['id'] is None:
+        user = payload.get("id")
+        if user is None:
             return None
-        return uuid.UUID(user['id'])
+        return uuid.UUID(user)
     except jwt.PyJWTError:
         return None
+
 
 
 

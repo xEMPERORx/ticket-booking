@@ -1,40 +1,79 @@
+from datetime import timedelta
 from typing import Annotated
-
-from fastapi import APIRouter, Depends, Query, Response
+import uuid
+from fastapi import Depends, Request, APIRouter
 from fastapi.responses import RedirectResponse
-
-from app.core.dependency_factory import get_google_oauth_service
-from app.schema.user import GoogleAuthUrlResponse, GoogleOAuthCallbackResponse
-from app.services.auth.google_oauth import GoogleOAuthService
-
-
-router = APIRouter(tags=["Google OAuth"])
-
-
-@router.get("/login-url", response_model=GoogleAuthUrlResponse)
-async def google_login_url(
-    google_service: Annotated[GoogleOAuthService, Depends(get_google_oauth_service)],
-):
-    """Returns the Google OAuth authorization URL and state for testing."""
-    payload = google_service.get_authorization_url()
-    return GoogleAuthUrlResponse(**payload)
+from authlib.integrations.starlette_client import OAuth
+from pytest import Session
+from sqlalchemy import select
+from app.database.db import get_db
+from app.models.db_model import User
+from app.services.auth.auth import create_access_token
+from app.settings import Config
 
 
-@router.get("/login")
-async def google_login_redirect(
-    google_service: Annotated[GoogleOAuthService, Depends(get_google_oauth_service)],
-):
-    """Redirects the browser directly to Google OAuth consent page."""
-    payload = google_service.get_authorization_url()
-    return RedirectResponse(url=payload["authorization_url"], status_code=302)
+router = APIRouter()
 
 
-@router.get("/callback", response_model=GoogleOAuthCallbackResponse)
-async def google_callback(
-    response: Response,
-    google_service: Annotated[GoogleOAuthService, Depends(get_google_oauth_service)],
-    code: str = Query(..., description="Authorization code returned by Google"),
-    state: str = Query(..., description="State returned by Google"),
-):
-    """Exchanges Google code for profile and logs-in or creates local user."""
-    return await google_service.handle_callback(code=code, state=state, response=response)
+oauth = OAuth()
+oauth.register(
+    name="google",
+    client_id=Config.GOOGLE_CLIENT_ID,
+    client_secret=Config.GOOGLE_CLIENT_SECRET,
+    authorize_url="https://accounts.google.com/o/oauth2/auth",
+    authorize_params={"scope": "openid email profile"},
+    access_token_url="https://oauth2.googleapis.com/token",
+    client_kwargs={"scope": "openid email profile"},
+    server_metadata_url="https://accounts.google.com/.well-known/openid-configuration"
+)
+
+
+@router.get("/auth/google")
+async def auth_google(request: Request):
+    redirect_uri = "http://localhost:8000/auth/google/callback"
+    return await oauth.google.authorize_redirect(request, redirect_uri)
+
+
+@router.get("/auth/google/callback")
+async def google_callback(request: Request, db: Session = Depends(get_db)):
+    try:
+        token = await oauth.google.authorize_access_token(request)
+        user_info = token.get("userinfo") or {}
+        email = user_info.get("email")
+
+        if not email:
+            return {"error": "Email not provided by Google"}
+
+        user =  await db.scalar(select(User).where(User.email == email))
+
+
+        if not user:
+            suggested_username = email.split("@")[0]
+
+            user = User(
+                id=uuid.uuid4(),
+                username=suggested_username,
+                email=email,
+                password=None,
+                is_verified=True
+            )
+            db.add(user)
+            await db.commit()
+            await db.refresh(user)
+
+        access_token = create_access_token(
+            subject={"id": str(user.id)},
+            expires_delta=timedelta(minutes=Config.ACCESS_TOKEN_EXPIRE_MINUTES),
+            auth_method="google"
+        )
+        return {
+            "access_token": access_token,
+            "token_type": "bearer",
+            "user": {
+                "email": user.email,
+                "username": user.username
+            }
+        }
+
+    except Exception as e:
+        return {"error": str(e)}

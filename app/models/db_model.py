@@ -54,7 +54,7 @@ class User(Base):
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     username: Mapped[str] = mapped_column(String, unique=True, nullable=False)
     email: Mapped[str] = mapped_column(String, unique=True, nullable=False)
-    password: Mapped[str] = mapped_column(String, nullable=False)
+    password: Mapped[str] = mapped_column(String, nullable=True)
     is_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
@@ -140,7 +140,7 @@ class ShowSeat(Base):
     booking: Mapped["Booking"] = relationship("Booking", back_populates="seat")
 
     __table_args__ = (UniqueConstraint('show_id', 'seat_master_id', name='_show_seat_uc'),)
- 
+
 
 class Booking(Base):
     __tablename__ = "bookings"
