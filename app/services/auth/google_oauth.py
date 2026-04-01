@@ -2,11 +2,9 @@ import re
 import secrets
 from datetime import datetime, timedelta
 from urllib.parse import urlencode
-
 import httpx
 import jwt
 from fastapi import HTTPException, Response
-
 from app.repositories.auth.token import RefreshTokenRepository
 from app.repositories.auth.user import UserRepository
 from app.schema.user import GoogleOAuthCallbackResponse, TokenResponse, UserResponse

@@ -1,9 +1,7 @@
 from typing import Annotated
-
 from fastapi import BackgroundTasks, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 import redis.asyncio as redis
-
 from app.database.db import get_db
 from app.database.redis_db import redis_connect
 from app.repositories.auth.token import RefreshTokenRepository
