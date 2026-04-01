@@ -1,4 +1,5 @@
 import uuid
+from typing import Optional
 
 from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,7 +23,7 @@ class UserRepository:
         self,
         username: str,
         email: str,
-        password: str,
+        password: Optional[str],
         is_verified: bool = False,
     ) -> User:
         user = User(

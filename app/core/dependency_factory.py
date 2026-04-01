@@ -16,6 +16,7 @@ from app.repositories.rbac.role import RoleRepository
 from app.repositories.showing.booking import BookingRepository
 from app.repositories.showing.show import ShowRepository
 from app.repositories.showing.show_seat import ShowSeatRepository
+from app.repositories.search.search import SearchRepository
 from app.services.auth.login import LoginUser
 from app.services.auth.logout import LogoutUser
 from app.services.auth.refresh import Refresh
@@ -30,11 +31,14 @@ from app.services.manage.theater import TheaterService
 from app.services.permission.service import PermissionService
 from app.services.roles.service import RoleService
 from app.services.showing.booking import BookingService
+from app.services.search.service import SearchService
 from app.services.showing.seat_lock import SeatLockService
 from app.services.showing.show import ShowService
 from app.services.showing.show_seat import ShowSeatService
 from app.services.verify.mail_verify import VerifyMail
 from app.services.verify.password_reset import PasswordReset
+from app.core.esclient import get_es_client
+from elasticsearch import AsyncElasticsearch
 
 
 def get_movie_repository(
@@ -109,6 +113,12 @@ def get_sync_repository(
     return SyncRepository(db)
 
 
+def get_search_repository(
+    es_client: Annotated[AsyncElasticsearch, Depends(get_es_client)],
+) -> SearchRepository:
+    return SearchRepository(es_client)
+
+
 def get_movie_service(
     repo: Annotated[MovieRepository, Depends(get_movie_repository)],
 ) -> MovieService:
@@ -138,6 +148,12 @@ def get_sync_service(
     redis_client: Annotated[redis.Redis, Depends(redis_connect)],
 ) -> SyncService:
     return SyncService(repo, redis_client)
+
+
+def get_search_service(
+    repo: Annotated[SearchRepository, Depends(get_search_repository)],
+) -> SearchService:
+    return SearchService(repo)
 
 
 def get_show_service(
