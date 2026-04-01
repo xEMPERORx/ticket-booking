@@ -22,13 +22,14 @@ class Settings(BaseSettings):
     REDIS_PORT:int
     REDIS_URL :str
     ELASTICSEARCH_URL:str
-    beat_dburi :str = "postgresql://postgres:Thokasur%402004@localhost:5432/fastapi_todo"
+    GOOGLE_CLIENT_ID:str
+    GOOGLE_CLIENT_SECRET:str
+    beat_dburi:str
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
 Config = Settings()
 
-#Celery
 broker_url = Config.REDIS_URL
 result_backend = f"db+{Config.DB_URL}"
 

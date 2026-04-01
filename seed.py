@@ -10,6 +10,7 @@ from sqlalchemy import select
 from app.core.esclient import es_client
 
 from app.models.db_model import Base, Movie, Theater, Screen, SeatMaster, Show, ShowSeat, User
+from app.services.auth.auth import get_password_hash
 from app.settings import Config
 
 DATABASE_URL = Config.DB_URL
@@ -40,7 +41,7 @@ async def seed_db():
             id=uuid.uuid4(),
             username="test_user",
             email="test@example.com",
-            password="hashed_password_here",
+            password=get_password_hash("password123"),
             is_verified=True
         )
         session.add(user)
