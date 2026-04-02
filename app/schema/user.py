@@ -75,3 +75,13 @@ class TokenResponse(BaseModel):
 
 class TokenRefreshRequest(BaseModel):
     refresh_token: str
+
+
+class GoogleAuthUrlResponse(BaseModel):
+    authorization_url: str
+    state: str
+
+
+class GoogleOAuthCallbackResponse(TokenResponse):
+    user: UserResponse
+    is_new_user: bool

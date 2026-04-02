@@ -1,8 +1,10 @@
 from contextlib import asynccontextmanager
-from app.api.v1.routes import auth, google_auth,roles,permission, search
+from app.api.v1.routes import auth,google_oauth,roles,permission, search
 from app.api.v1.routes.manage import movie,screen,seat_master,theater
 from app.api.v1.routes.shows import booking,show,showseat
 from fastapi import FastAPI
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.middleware.cors import CORSMiddleware
 from app.core.esclient import INDEX_CONFIG, close_es_client,es_client
 from app.middleware.logger_middelware import register_logger_middelware
 from app.middleware.ratelimiting_middelware import register_ratelimit_middelware
@@ -53,6 +55,7 @@ register_exception(app)
 
 app.include_router(google_auth.router)
 app.include_router(auth.router, prefix='/api/v1/auth')
+app.include_router(google_oauth.router)
 app.include_router(roles.router,prefix='/api/v1/role')
 app.include_router(permission.router,prefix='/api/v1/permission')
 

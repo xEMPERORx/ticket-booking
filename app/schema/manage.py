@@ -12,6 +12,13 @@ class MovieBase(BaseModel):
 class MovieCreate(MovieBase):
     pass
 
+class MovieUpdate(BaseModel):
+    title: Optional[str] = None
+    duration_mins: Optional[int] = None
+    language: Optional[str] = None
+    genre: Optional[str] = None
+    rating: Optional[str] = None
+
 class MovieOut(MovieBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
@@ -44,6 +51,7 @@ class ScreenOut(BaseModel):
     theater_id: int
     screen_no: int
     capacity: int
+    model_config = ConfigDict(from_attributes=True)
 
 class ScreenUpdate(BaseModel):
     theater_id: Optional[int] = None

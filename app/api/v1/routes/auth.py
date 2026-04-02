@@ -1,12 +1,22 @@
-from fastapi import APIRouter,Cookie, Depends, status,Response,BackgroundTasks
+from fastapi import APIRouter,Cookie, Depends, status,Response
 from fastapi.security import OAuth2PasswordRequestForm
 from typing import Annotated, Optional
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.database.db import get_db
+from app.core.dependency_factory import (
+    get_login_service,
+    get_logout_service,
+    get_password_reset_service,
+    get_refresh_service,
+    get_register_service,
+    get_reset_password_service,
+    get_verify_mail_service,
+)
 from app.models.db_model import User
 from app.schema.user import UserNewPassword, UserPasswordReset, UserRegister, UserRegisterResponse, UserResponse, TokenResponse,TokenRefreshRequest
 from app.services.auth.auth import  get_current_user
-from app.services.auth import register,login,refresh,logout
+from app.services.auth.login import LoginUser
+from app.services.auth.logout import LogoutUser
+from app.services.auth.refresh import Refresh
+from app.services.auth.register import RegisterUser
 from app.services.auth.reset_password import ResetPassword
 from app.services.verify.mail_verify import VerifyMail
 from app.services.verify.password_reset import PasswordReset
@@ -16,56 +26,78 @@ router = APIRouter(tags=["Auth"])
 
 
 @router.post("/register", response_model=UserRegisterResponse, status_code=status.HTTP_201_CREATED)
-async def register_user(user_data: UserRegister,db:Annotated[AsyncSession,Depends(get_db)],bg_task:Annotated[BackgroundTasks,BackgroundTasks()]):
+async def register_user(
+    user_data: UserRegister,
+    register_service: Annotated[RegisterUser, Depends(get_register_service)],
+):
     """
     Register a new user account.
     """
-    return await register.RegisterUser(db,bg_task).register(user_data=user_data)
+    return await register_service.register(user_data=user_data)
 
 @router.get("/verify/{token}")
-async def verify_user_account(token: str,db:Annotated[AsyncSession,Depends(get_db)] ):
+async def verify_user_account(
+    token: str,
+    verify_service: Annotated[VerifyMail, Depends(get_verify_mail_service)],
+):
     """
     Verify the mail via token
     """
-    return await VerifyMail(db).verify_mail(token)
+    return await verify_service.verify_mail(token)
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login_user(form_data: Annotated[OAuth2PasswordRequestForm,Depends()], db:Annotated[AsyncSession,Depends(get_db)],response:Response):
+async def login_user(
+    form_data: Annotated[OAuth2PasswordRequestForm,Depends()],
+    response:Response,
+    login_service: Annotated[LoginUser, Depends(get_login_service)],
+):
     """
     Authenticate a user and return a JWT access token.
     """
-    return await login.LoginUser(db).login(form_data,response)
+    return await login_service.login(form_data,response)
 
 
 @router.post("/logout")
-async def logout_user(db:Annotated[AsyncSession,Depends(get_db)],
-                response:Response,
-                refresh_token:Optional[str] = Cookie(None, alias="refresh_token")):
+async def logout_user(
+    response:Response,
+    logout_service: Annotated[LogoutUser, Depends(get_logout_service)],
+    refresh_token:Optional[str] = Cookie(None, alias="refresh_token"),
+):
     """
     Implement the Logout Functionality
     """
-    return await logout.LogoutUser(db).logout(refresh_token,response)
+    return await logout_service.logout(refresh_token,response)
 
 
 @router.post("/refresh", response_model=TokenResponse)
-async def refresh_access_token(payload: TokenRefreshRequest, db:Annotated[AsyncSession,Depends(get_db)]):
+async def refresh_access_token(
+    payload: TokenRefreshRequest,
+    refresh_service: Annotated[Refresh, Depends(get_refresh_service)],
+):
     """
     Use Refresh Token To get new access Token and refresh Token.
     """
-    return await refresh.Refresh(db).refresh(payload=payload)
+    return await refresh_service.refresh(payload=payload)
 
 
 @router.post("/reset/password")
-async def reset_password_mail(user_email:UserPasswordReset,db:Annotated[AsyncSession,Depends(get_db)],bg_task:Annotated[BackgroundTasks,BackgroundTasks()]):
+async def reset_password_mail(
+    user_email:UserPasswordReset,
+    reset_password_service: Annotated[ResetPassword, Depends(get_reset_password_service)],
+):
 
-    return await ResetPassword(db,bg_task).reset_password(user_email)
+    return await reset_password_service.reset_password(user_email)
 
 
 @router.post("/reset/password/{token}/verify")
-async def reset_password_update(token:str,user_data:UserNewPassword,db:Annotated[AsyncSession,Depends(get_db)]):
+async def reset_password_update(
+    token:str,
+    user_data:UserNewPassword,
+    password_reset_service: Annotated[PasswordReset, Depends(get_password_reset_service)],
+):
 
-    return await PasswordReset(db).verify_password(token,user_data)
+    return await password_reset_service.verify_password(token,user_data)
 
 
 

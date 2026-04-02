@@ -1,4 +1,16 @@
-from sqlalchemy import Boolean, Column,String,DateTime,ForeignKey,Integer,Table,String, ForeignKey,Enum, UniqueConstraint, Numeric
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Column,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Table,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped,mapped_column,relationship
 from sqlalchemy.dialects.postgresql import UUID
 from app.database.db import Base
@@ -20,6 +32,8 @@ class BookingStatus(str, enum.Enum):
     PENDING = "pending"
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
+
+
 
 
 ### Auth tables
@@ -60,6 +74,7 @@ class User(Base):
 
     roles = relationship("Role", secondary=user_roles, back_populates="users")
     bookings: Mapped[list["Booking"]] = relationship("Booking", back_populates="user")
+    event_bookings: Mapped[list["EventBooking"]] = relationship("EventBooking", back_populates="user")
 
 
 class Movie(Base):
@@ -154,3 +169,116 @@ class Booking(Base):
     user: Mapped["User"] = relationship("User", back_populates="bookings")
     show: Mapped["Show"] = relationship("Show", back_populates="bookings")
     seat: Mapped["ShowSeat"] = relationship("ShowSeat", back_populates="booking")
+
+
+
+## Event booking
+class LiveEventType(str, enum.Enum):
+    COMEDY = "comedy"
+    GARBA = "garba"
+    CONCERT = "concert"
+    SPORTS = "sports"
+    OTHER = "other"
+
+
+class EventFormat(str, enum.Enum):
+    SEATED = "seated"
+    STANDING = "standing"
+
+class Event(Base):
+    __tablename__ = "events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    performer: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    event_type: Mapped[LiveEventType] = mapped_column(Enum(LiveEventType), nullable=False)
+    description: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+
+    shows: Mapped[list["EventShow"]] = relationship("EventShow", back_populates="event")
+
+
+class EventShow(Base):
+    __tablename__ = "event_shows"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), nullable=False)
+    venue_id: Mapped[int] = mapped_column(ForeignKey("theaters.id"), nullable=False)
+    screen_id: Mapped[int | None] = mapped_column(ForeignKey("screens.id"), nullable=True)
+    start_time: Mapped[datetime] = mapped_column(index=True)
+    end_time: Mapped[datetime] = mapped_column()
+    total_show_capacity: Mapped[int] = mapped_column(Integer, nullable=False)
+    event_format: Mapped[EventFormat] = mapped_column(Enum(EventFormat), nullable=False)
+    base_price: Mapped[float | None] = mapped_column(Numeric(10, 2), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    event: Mapped["Event"] = relationship("Event", back_populates="shows")
+    theater: Mapped["Theater"] = relationship("Theater")
+    screen: Mapped["Screen"] = relationship("Screen")
+    sections: Mapped[list["EventSection"]] = relationship("EventSection", back_populates="event_show")
+    show_seats: Mapped[list["EventShowSeat"]] = relationship("EventShowSeat", back_populates="event_show")
+    bookings: Mapped[list["EventBooking"]] = relationship("EventBooking", back_populates="event_show")
+
+    __table_args__ = (
+        CheckConstraint("total_show_capacity > 0", name="ck_event_show_total_capacity_positive"),
+    )
+
+
+class EventSection(Base):
+    __tablename__ = "event_sections"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_show_id: Mapped[int] = mapped_column(ForeignKey("event_shows.id"), nullable=False)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    total_capacity: Mapped[int] = mapped_column(Integer, nullable=False)
+    available_inventory: Mapped[int] = mapped_column(Integer, nullable=False)
+    price: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
+
+    event_show: Mapped["EventShow"] = relationship("EventShow", back_populates="sections")
+    bookings: Mapped[list["EventBooking"]] = relationship("EventBooking", back_populates="section")
+
+
+
+class EventShowSeat(Base):
+    __tablename__ = "event_show_seats"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_show_id: Mapped[int] = mapped_column(ForeignKey("event_shows.id"), nullable=False)
+    seat_master_id: Mapped[int] = mapped_column(ForeignKey("seat_master.id"), nullable=False)
+    is_reserved: Mapped[bool] = mapped_column(default=False)
+    version: Mapped[int] = mapped_column(default=1)
+
+    event_show: Mapped["EventShow"] = relationship("EventShow", back_populates="show_seats")
+    seat_master: Mapped["SeatMaster"] = relationship("SeatMaster")
+    booking_links: Mapped[list["EventBookingSeat"]] = relationship("EventBookingSeat", back_populates="event_show_seat")
+
+    __table_args__ = (UniqueConstraint("event_show_id", "seat_master_id", name="uq_event_show_seat"),)
+
+
+class EventBooking(Base):
+    __tablename__ = "event_bookings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    event_show_id: Mapped[int] = mapped_column(ForeignKey("event_shows.id"), nullable=False)
+    section_id: Mapped[int | None] = mapped_column(ForeignKey("event_sections.id"), nullable=True)
+    quantity: Mapped[int] = mapped_column(Integer, default=1)
+    total_amount: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
+    status: Mapped[BookingStatus] = mapped_column(Enum(BookingStatus), default=BookingStatus.PENDING)
+    booked_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+
+    user: Mapped["User"] = relationship("User", back_populates="event_bookings")
+    event_show: Mapped["EventShow"] = relationship("EventShow", back_populates="bookings")
+    section: Mapped["EventSection"] = relationship("EventSection", back_populates="bookings")
+    seats: Mapped[list["EventBookingSeat"]] = relationship("EventBookingSeat", back_populates="booking")
+
+
+
+class EventBookingSeat(Base):
+    __tablename__ = "event_booking_seats"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    booking_id: Mapped[int] = mapped_column(ForeignKey("event_bookings.id"), nullable=False)
+    event_show_seat_id: Mapped[int] = mapped_column(ForeignKey("event_show_seats.id"), nullable=False)
+
+    booking: Mapped["EventBooking"] = relationship("EventBooking", back_populates="seats")
+    event_show_seat: Mapped["EventShowSeat"] = relationship("EventShowSeat", back_populates="booking_links")
