@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from app.api.v1.routes import auth,google_oauth,roles,permission, search
-from app.api.v1.routes.manage import movie,screen,seat_master,theater
+from app.api.v1.routes.manage import event, movie,screen,seat_master,theater
 from app.api.v1.routes.shows import booking,show,showseat
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
@@ -34,28 +34,29 @@ async def lifespan(app: FastAPI):
     await close_es_client()
     print("Elasticsearch connection closed.")
 
-app = FastAPI(lifespan=lifespan)
 
+app = FastAPI(lifespan=lifespan)
 
 
 register_logger_middelware(app)
 register_ratelimit_middelware(app)
+
 app.add_middleware(
     SessionMiddleware,
     secret_key="07236367cef3194c6237067352340905904c1e4a547f09f72d1383d5868c15da"
 )
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8000"], # Or ["*"] for development
+    allow_origins=["http://localhost:8000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 register_exception(app)
 
-app.include_router(google_auth.router)
-app.include_router(auth.router, prefix='/api/v1/auth')
 app.include_router(google_oauth.router)
+app.include_router(auth.router, prefix='/api/v1/auth')
 app.include_router(roles.router,prefix='/api/v1/role')
 app.include_router(permission.router,prefix='/api/v1/permission')
 
@@ -64,7 +65,7 @@ app.include_router(movie.router, prefix='/api/v1/movies')
 app.include_router(theater.router, prefix='/api/v1/theaters')
 app.include_router(screen.router, prefix='/api/v1/screens')
 app.include_router(seat_master.router, prefix='/api/v1/seats')
-
+app.include_router(event.router, prefix='/api/v1/events')
 
 app.include_router(show.router, prefix='/api/v1/shows')
 app.include_router(showseat.router, prefix='/api/v1/show-seats')

@@ -6,6 +6,7 @@ from app.database.db import get_db
 from app.database.redis_db import redis_connect
 from app.repositories.auth.token import RefreshTokenRepository
 from app.repositories.auth.user import UserRepository
+from app.repositories.manage.event import EventRepository
 from app.repositories.manage.movie import MovieRepository
 from app.repositories.manage.seat_master import SeatMasterRepository
 from app.repositories.manage.screen import ScreenRepository
@@ -23,6 +24,7 @@ from app.services.auth.refresh import Refresh
 from app.services.auth.register import RegisterUser
 from app.services.auth.reset_password import ResetPassword
 from app.services.auth.google_oauth import GoogleOAuthService
+from app.services.manage.event import EventService
 from app.services.manage.movie import MovieService
 from app.services.manage.seat_master import SeatService
 from app.services.manage.screen import ScreenService
@@ -46,12 +48,16 @@ def get_movie_repository(
 ) -> MovieRepository:
     return MovieRepository(db)
 
+def get_event_repository(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> EventRepository:
+    return EventRepository(db)
+
 
 def get_user_repository(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> UserRepository:
     return UserRepository(db)
-
 
 def get_refresh_token_repository(
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -95,6 +101,7 @@ def get_booking_repository(
     return BookingRepository(db)
 
 
+
 def get_role_repository(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> RoleRepository:
@@ -124,6 +131,10 @@ def get_movie_service(
 ) -> MovieService:
     return MovieService(repo)
 
+def get_event_service(
+    repo: Annotated[EventRepository, Depends(get_event_repository)],
+) -> EventService:
+    return EventService(repo)
 
 def get_theater_service(
     repo: Annotated[TheaterRepository, Depends(get_theater_repository)],
