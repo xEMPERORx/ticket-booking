@@ -1,28 +1,25 @@
-from sqlalchemy.ext.asyncio import AsyncSession
 from app.error.custom_exception import UserNotFound
 from app.services.verify.utils import decode_url_safe_token
-from app.models.db_model import User
 from fastapi.responses import JSONResponse
 from fastapi import status
-from sqlalchemy import select
+from app.repositories.auth.user import UserRepository
 
 class VerifyMail:
 
-    def __init__(self,db:AsyncSession):
-         self.db = db
+    def __init__(self,user_repo: UserRepository):
+         self.user_repo = user_repo
 
     async def verify_mail(self,token:str):
         token_data = decode_url_safe_token(token)
         user_email = token_data.get("email")
 
         if user_email:
-            user = await self.db.scalar(select(User).where(User.email == user_email))
+            user = await self.user_repo.get_by_email(user_email)
 
             if not user:
                 raise UserNotFound()
 
-            setattr(user, "is_verified",True)
-            await self.db.commit()
+            await self.user_repo.set_verified(user)
 
             return JSONResponse(
                 content={"message": "Account verified successfully"},

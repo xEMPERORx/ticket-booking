@@ -5,34 +5,30 @@ class SeatLockService:
     def __init__(self, redis_client: redis.Redis):
         self.redis = redis_client
 
-    async def lock_seat(self, show_id: int, show_seat_id: int, seat_number: str, user_id: str):
-        """Seat lock logic to lock seat for 10 min for a user"""
-
+    async def lock_seat(self, show_id: int, seat_number: str, user_id: str):
         map_key = f"seat_map:{show_id}"
+
+        seat_data = await self.redis.json().get(map_key, f"$.{seat_number}")
+        if not seat_data:
+            raise HTTPException(status_code=404, detail="Seat not found")
+
+        show_seat_id = seat_data[0]["id"]
+        current_status = seat_data[0]["status"]
+
+        if current_status == "booked":
+            raise HTTPException(status_code=409, detail="Seat already booked")
+
         lock_key = f"seat_lock:{show_id}:{show_seat_id}"
 
-        current_status = await self.redis.json().get(map_key, f"$.{seat_number}.status")
-
-        if current_status and current_status[0] == "booked":
-            raise HTTPException(
-                status_code=400,
-                detail="This seat is already permanently booked."
-            )
-
-
         is_locked = await self.redis.set(lock_key, user_id, ex=600, nx=True)
-
         if not is_locked:
-            current_owner = await self.redis.get(lock_key)
-            if current_owner == user_id:
-                return {"status": "success", "message": "Lock already held"}
+            raise HTTPException(status_code=409, detail="Seat is currently unavailable")
 
-            raise HTTPException(
-                status_code=409,
-                detail="Seat is currently Not available"
-            )
+        try:
+            await self.redis.json().set(map_key, f"$.{seat_number}.status", "locked")
+            return {"status": "success", "message": "Seat reserved"}
 
-
-        await self.redis.json().set(map_key, f"$.{seat_number}.status", "locked")
-
-        return {"status": "success", "message": "Seat reserved for 10 minutes"}
+        except Exception as e:
+            await self.redis.delete(lock_key)
+            await self.redis.json().set(map_key, f"$.{seat_number}.status", "available")
+            raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")

@@ -21,13 +21,22 @@ class Settings(BaseSettings):
     REDIS_HOST :str
     REDIS_PORT:int
     REDIS_URL :str
-    beat_dburi :str = "postgresql://postgres:Thokasur%402004@localhost:5432/fastapi_todo"
+    ELASTICSEARCH_URL:str
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/auth/google/callback"
+    GOOGLE_SCOPE: str = "openid email profile"
+    GOOGLE_ACCESS_TYPE: str = "offline"
+    GOOGLE_PROMPT: str = "consent"
+    GOOGLE_AUTH_URI: str = "https://accounts.google.com/o/oauth2/v2/auth"
+    GOOGLE_TOKEN_URI: str = "https://oauth2.googleapis.com/token"
+    GOOGLE_USERINFO_URI: str = "https://openidconnect.googleapis.com/v1/userinfo"
+    beat_dburi :str
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
 Config = Settings()
 
-#Celery
 broker_url = Config.REDIS_URL
 result_backend = f"db+{Config.DB_URL}"
 

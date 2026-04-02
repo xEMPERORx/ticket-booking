@@ -3,14 +3,14 @@ from fastapi.security import OAuth2PasswordBearer
 import jwt
 from datetime import datetime, timedelta
 from app.settings import Config
-from app.models.db_model import User
 from fastapi import Depends
-from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.db import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from app.error.custom_exception import InvalidToken, UserNotFound
 from app.core.logg import log_function
+from app.repositories.auth.user import UserRepository
 import uuid
 
 SECRET_KEY = Config.SECRET_KEY
@@ -41,16 +41,17 @@ def get_password_hash(password: str) -> str:
 
 
 @log_function
-def create_access_token(subject: dict , expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(subject: dict , expires_delta: Optional[timedelta] = None,auth_method="password") -> str:
     """
     Create a JWT access token with an expiration time.
     """
+    to_encode = subject.copy()
     if expires_delta is not None:
         expires = datetime.utcnow() + expires_delta
     else:
         expires = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
 
-    to_encode = {"exp": expires, "user": subject}
+    to_encode.update({"exp": expires, "auth_method":auth_method})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, ALGORITHM)
     return encoded_jwt
 
@@ -77,12 +78,13 @@ def verify_token(token: str):
     """
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM] if ALGORITHM else ["HS256"])
-        user = payload.get("user")
-        if user['id'] is None:
+        user = payload.get("id")
+        if user is None:
             return None
-        return uuid.UUID(user['id'])
+        return uuid.UUID(user)
     except jwt.PyJWTError:
         return None
+
 
 
 
@@ -103,7 +105,10 @@ def verify_refresh_token(token: str):
 
 
 @log_function
-async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)):
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db),
+):
     """
         Dependency function to extract and verify the token from Authorization header.
     """
@@ -111,7 +116,8 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
     if user_id is None:
         raise InvalidToken()
 
-    user = await db.scalar(select(User).where(User.id == user_id))
+    user_repo = UserRepository(db)
+    user = await user_repo.get_by_id(user_id)
     if user is None:
         raise UserNotFound(user_id)
     return user

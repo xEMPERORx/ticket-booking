@@ -4,7 +4,7 @@ services:
     build: .
     container_name: fastapi_api
     ports:
-      - "8000:8000"
+      - 8000:8000
     env_file: .env
     command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
     depends_on:
@@ -12,11 +12,39 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.3.2
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - 9200:9200
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -q '\"status\":\"green\"\\|\"status\":\"yellow\"'"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.3.2
+    container_name: kibana
+    ports:
+      - 5601:5601
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
 
   worker:
     build: .
-    entrypoint: [] 
+    entrypoint: []
     container_name: celery_worker
     env_file: .env
     command: python -m celery -A app.queue.celery worker --loglevel=info
@@ -24,12 +52,11 @@ services:
       redis:
         condition: service_healthy
 
-
   db:
     image: postgres:15
     container_name: postgres_db
     ports:
-      - "5433:5432"
+      - 5433:5432
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -42,7 +69,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # Redis
+
   redis:
     image: redis:alpine
     container_name: redis_cache
@@ -54,3 +81,4 @@ services:
 
 volumes:
   postgres_data:
+  es_data:
