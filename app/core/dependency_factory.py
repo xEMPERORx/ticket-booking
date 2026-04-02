@@ -1,4 +1,6 @@
 from typing import Annotated
+from app.repositories.showing.event_show_seat import EventShowSeatRepository
+from app.services.showing.event_seat import EventSeatService
 from fastapi import BackgroundTasks, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 import redis.asyncio as redis
@@ -94,6 +96,12 @@ def get_show_seat_repository(
 ) -> ShowSeatRepository:
     return ShowSeatRepository(db)
 
+def get_event_show_seat_repository(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> EventShowSeatRepository:
+    return EventShowSeatRepository(db)
+
+
 
 def get_booking_repository(
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -179,6 +187,12 @@ def get_show_seat_service(
     redis_client: Annotated[redis.Redis, Depends(redis_connect)],
 ) -> ShowSeatService:
     return ShowSeatService(repo, redis_client)
+
+def get_event_seat_service(
+    repo: Annotated[EventShowSeatRepository, Depends(get_event_show_seat_repository)],
+    redis_client: Annotated[redis.Redis, Depends(redis_connect)],
+) -> EventSeatService:
+    return EventSeatService(repo, redis_client)
 
 
 def get_booking_service(
