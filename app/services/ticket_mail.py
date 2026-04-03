@@ -103,3 +103,19 @@ def send_booking_mail(email: str, booking_id: int, movie_title: str, show_time: 
         subject=f"🎬 Your Movie Ticket is Here!: {movie_title}",
         body=html_content
     )
+
+def send_event_booking_mail(email: str, booking_id: int, movie_title: str, show_time: str, seat_number: str, price: float):
+    template = Template(HTML_TEMPLATE)
+    html_content = template.render(
+        booking_id=booking_id,
+        movie_title=movie_title,
+        show_time=show_time,
+        seat_number=seat_number,
+        price=f"{price:.2f}"
+    )
+
+    send_email_bg.delay(
+        recipients=[email],
+        subject=f"🎬 Your Movie Ticket is Here!: {movie_title}",
+        body=html_content
+    )
