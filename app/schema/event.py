@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional
+import uuid
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -118,7 +119,7 @@ class EventSeatBookingCreate(BaseModel):
 
 class EventBookingOut(BaseModel):
     id: int
-    user_id: str
+    user_id: uuid.UUID
     event_show_id: int
     section_id: Optional[int] = None
     quantity: int

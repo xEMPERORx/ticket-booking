@@ -91,7 +91,7 @@ class EventService:
     async def create_event_section(self, section_data: EventSectionCreate):
         event_show = await self.get_event_show_by_id(section_data.event_show_id)
 
-        if event_show.event_format != EventFormat.GENERAL_ADMISSION:
+        if event_show.event_format != EventFormat.STANDING:
             raise HTTPException(status_code=400, detail="Sections are only allowed for general admission events")
 
         existing_capacity = await self.repo.get_total_section_capacity(section_data.event_show_id)

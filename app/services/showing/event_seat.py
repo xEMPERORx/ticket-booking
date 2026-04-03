@@ -8,7 +8,7 @@ class EventSeatService:
     def __init__(self, repo: EventShowSeatRepository, redis_client: redis.Redis):
         self.repo = repo
         self.redis = redis_client
-
+ 
     async def get_seating_map(self, event_show_id: int):
         map_key = f"event_seat_map:{event_show_id}"
 
@@ -41,6 +41,8 @@ class EventSeatService:
 
         return seat_data
 
+
+
     async def get_seat_details(self, event_show_id: int, seat_no: str):
         map_key = f"event_seat_map:{event_show_id}"
         seat_data = await self.redis.json().get(map_key, f"$.{seat_no}")
@@ -50,10 +52,13 @@ class EventSeatService:
 
         return {"seat_no": seat_no, "status": seat_data[0]["status"]}
 
+
+
     async def lock_seat(self, event_show_id: int, seat_number: str, user_id: str):
         map_key = f"event_seat_map:{event_show_id}"
 
         seat_data = await self.redis.json().get(map_key, f"$.{seat_number}")
+
         if not seat_data:
             raise HTTPException(status_code=404, detail="Seat not found")
 

@@ -1,7 +1,5 @@
 from typing import Annotated
-
 from fastapi import APIRouter, Depends
-
 from app.core.dependency_factory import get_event_seat_service
 from app.services.auth.auth import get_current_user
 from app.services.showing.event_seat import EventSeatService

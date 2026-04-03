@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from app.api.v1.routes import auth,google_oauth,roles,permission, search
 from app.api.v1.routes.manage import event, movie,screen,seat_master,theater
-from app.api.v1.routes.shows import booking,show,showseat
+from app.api.v1.routes.shows import booking, event_booking, eventseat,show,showseat
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.cors import CORSMiddleware
@@ -70,3 +70,5 @@ app.include_router(event.router, prefix='/api/v1/events')
 app.include_router(show.router, prefix='/api/v1/shows')
 app.include_router(showseat.router, prefix='/api/v1/show-seats')
 app.include_router(booking.router, prefix='/api/v1/bookings')
+app.include_router(eventseat.router, prefix='/api/v1/event-show-seats')
+app.include_router(event_booking.router, prefix='/api/v1/event-bookings')

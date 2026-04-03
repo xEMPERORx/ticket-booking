@@ -1,5 +1,7 @@
 from typing import Annotated
+from app.repositories.showing.event_booking import EventBookingRepository
 from app.repositories.showing.event_show_seat import EventShowSeatRepository
+from app.services.showing.event_booking import EventBookingService
 from app.services.showing.event_seat import EventSeatService
 from fastapi import BackgroundTasks, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -133,6 +135,10 @@ def get_search_repository(
 ) -> SearchRepository:
     return SearchRepository(es_client)
 
+def get_event_booking_repository(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> EventBookingRepository:
+    return EventBookingRepository(db)
 
 def get_movie_service(
     repo: Annotated[MovieRepository, Depends(get_movie_repository)],
@@ -201,6 +207,12 @@ def get_booking_service(
 ) -> BookingService:
     return BookingService(repo, redis_client)
 
+
+def get_event_booking_service(
+    repo: Annotated[EventBookingRepository, Depends(get_event_booking_repository)],
+    redis_client: Annotated[redis.Redis, Depends(redis_connect)],
+) -> EventBookingService:
+    return EventBookingService(repo, redis_client)
 
 def get_seat_lock_service(
     redis_client: Annotated[redis.Redis, Depends(redis_connect)],
