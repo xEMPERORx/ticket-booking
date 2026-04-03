@@ -1,4 +1,8 @@
 from typing import Annotated
+from app.repositories.showing.event_booking import EventBookingRepository
+from app.repositories.showing.event_show_seat import EventShowSeatRepository
+from app.services.showing.event_booking import EventBookingService
+from app.services.showing.event_seat import EventSeatService
 from fastapi import BackgroundTasks, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 import redis.asyncio as redis
@@ -6,6 +10,7 @@ from app.database.db import get_db
 from app.database.redis_db import redis_connect
 from app.repositories.auth.token import RefreshTokenRepository
 from app.repositories.auth.user import UserRepository
+from app.repositories.manage.event import EventRepository
 from app.repositories.manage.movie import MovieRepository
 from app.repositories.manage.seat_master import SeatMasterRepository
 from app.repositories.manage.screen import ScreenRepository
@@ -23,6 +28,7 @@ from app.services.auth.refresh import Refresh
 from app.services.auth.register import RegisterUser
 from app.services.auth.reset_password import ResetPassword
 from app.services.auth.google_oauth import GoogleOAuthService
+from app.services.manage.event import EventService
 from app.services.manage.movie import MovieService
 from app.services.manage.seat_master import SeatService
 from app.services.manage.screen import ScreenService
@@ -46,12 +52,16 @@ def get_movie_repository(
 ) -> MovieRepository:
     return MovieRepository(db)
 
+def get_event_repository(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> EventRepository:
+    return EventRepository(db)
+
 
 def get_user_repository(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> UserRepository:
     return UserRepository(db)
-
 
 def get_refresh_token_repository(
     db: Annotated[AsyncSession, Depends(get_db)],
@@ -88,11 +98,18 @@ def get_show_seat_repository(
 ) -> ShowSeatRepository:
     return ShowSeatRepository(db)
 
+def get_event_show_seat_repository(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> EventShowSeatRepository:
+    return EventShowSeatRepository(db)
+
+
 
 def get_booking_repository(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> BookingRepository:
     return BookingRepository(db)
+
 
 
 def get_role_repository(
@@ -118,12 +135,20 @@ def get_search_repository(
 ) -> SearchRepository:
     return SearchRepository(es_client)
 
+def get_event_booking_repository(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> EventBookingRepository:
+    return EventBookingRepository(db)
 
 def get_movie_service(
     repo: Annotated[MovieRepository, Depends(get_movie_repository)],
 ) -> MovieService:
     return MovieService(repo)
 
+def get_event_service(
+    repo: Annotated[EventRepository, Depends(get_event_repository)],
+) -> EventService:
+    return EventService(repo)
 
 def get_theater_service(
     repo: Annotated[TheaterRepository, Depends(get_theater_repository)],
@@ -169,6 +194,12 @@ def get_show_seat_service(
 ) -> ShowSeatService:
     return ShowSeatService(repo, redis_client)
 
+def get_event_seat_service(
+    repo: Annotated[EventShowSeatRepository, Depends(get_event_show_seat_repository)],
+    redis_client: Annotated[redis.Redis, Depends(redis_connect)],
+) -> EventSeatService:
+    return EventSeatService(repo, redis_client)
+
 
 def get_booking_service(
     repo: Annotated[BookingRepository, Depends(get_booking_repository)],
@@ -176,6 +207,12 @@ def get_booking_service(
 ) -> BookingService:
     return BookingService(repo, redis_client)
 
+
+def get_event_booking_service(
+    repo: Annotated[EventBookingRepository, Depends(get_event_booking_repository)],
+    redis_client: Annotated[redis.Redis, Depends(redis_connect)],
+) -> EventBookingService:
+    return EventBookingService(repo, redis_client)
 
 def get_seat_lock_service(
     redis_client: Annotated[redis.Redis, Depends(redis_connect)],
