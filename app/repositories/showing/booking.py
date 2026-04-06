@@ -1,9 +1,9 @@
 import uuid
 
-from sqlalchemy import and_, select, update
+from sqlalchemy import Select, and_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.db_model import Booking, BookingStatus, Movie, Show, ShowSeat, User
+from app.models.db_model import Booking, BookingStatus, IdempotencyKey, Movie, Show, ShowSeat, User
 
 
 class BookingRepository:
@@ -44,11 +44,39 @@ class BookingRepository:
         show_res = await self.db.execute(show_query)
         return show_res.fetchone()
 
+    async def get_booking_by_id(self,id):
+        return await self.db.scalar(Select(Booking).where(Booking.id == id))
+
     async def commit(self) -> None:
         await self.db.commit()
+
+    async def flush(self) -> None:
+        await self.db.flush()
+
 
     async def refresh_booking(self, booking: Booking) -> None:
         await self.db.refresh(booking)
 
     async def rollback(self) -> None:
         await self.db.rollback()
+
+    async def get_idempotency_record(self, key: str):
+        result = await self.db.execute(
+            select(IdempotencyKey).filter_by(key=key)
+        )
+        return result.scalar_one_or_none()
+
+    async def create_idempotency_lock(self, key: str, request_hash: str):
+        record = IdempotencyKey(
+            key=key,
+            request_hash=request_hash,
+            status="STARTED"
+        )
+        self.db.add(record)
+
+    async def update_idempotency_success(self, key: str, booking_id: int):
+        await self.db.execute(
+            update(IdempotencyKey)
+            .where(IdempotencyKey.key == key)
+            .values(booking_id=booking_id, status="COMPLETED")
+        )

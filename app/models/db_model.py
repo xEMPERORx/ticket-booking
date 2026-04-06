@@ -172,6 +172,19 @@ class Booking(Base):
 
 
 
+class IdempotencyKey(Base):
+    __tablename__ = "idempotency_keys"
+
+    key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id"), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="STARTED")
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+
+
+
+
+
 ## Event booking
 class LiveEventType(str, enum.Enum):
     COMEDY = "comedy"
@@ -282,8 +295,3 @@ class EventBookingSeat(Base):
 
     booking: Mapped["EventBooking"] = relationship("EventBooking", back_populates="seats")
     event_show_seat: Mapped["EventShowSeat"] = relationship("EventShowSeat", back_populates="booking_links")
-
-
-
-
-
