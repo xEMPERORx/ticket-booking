@@ -1,3 +1,5 @@
+import hashlib
+import json
 from sqlalchemy import UUID
 from fastapi import HTTPException
 import redis.asyncio as redis
@@ -10,9 +12,39 @@ class BookingService:
         self.repo = repo
         self.redis = redis_client
 
-    async def finalize_booking(self, user_id: UUID, show_id: int, seat_number: str):
+    async def finalize_booking(self ,user_id: UUID, show_id: int, seat_number: str,x_idempotency_key: str):
         """Finalize the movie booking of the locked seat using seat_number lookup"""
 
+        ## Check for idempotency
+        payload = {
+            "show_id": show_id,
+            "seat_number": seat_number
+        }
+
+        current_hash = hashlib.sha256(
+            json.dumps(payload, sort_keys=True).encode()
+        ).hexdigest()
+
+        redis_idemp_key = f"idemp_key:{x_idempotency_key}"
+
+        cached_idem = await self.redis.get(redis_idemp_key)
+        if cached_idem:
+            cached_data = json.loads(cached_idem)
+            if cached_data["hash"] != current_hash:
+                raise HTTPException(status_code=400, detail="Key used with different data")
+            return await self.repo.get_booking_by_id(cached_data["booking_id"])
+
+        existing_db = await self.repo.get_idempotency_record(x_idempotency_key)
+        if existing_db:
+            if existing_db.request_hash != current_hash:
+                raise HTTPException(status_code=400, detail="Key used with different data")
+            if existing_db.status == "COMPLETED":
+                await self.redis.setex(redis_idemp_key, 86400, json.dumps({"hash": current_hash, "booking_id": existing_db.booking_id}))
+                return await self.repo.get_booking_by_id(existing_db.booking_id)
+            raise HTTPException(status_code=409, detail="Request already in progress")
+
+
+        ## Main booking logic
         map_key = f"seat_map:{show_id}"
 
         seat_data = await self.redis.json().get(map_key, f"$.{seat_number}")
@@ -32,6 +64,9 @@ class BookingService:
             )
 
         try:
+            await self.repo.create_idempotency_lock(x_idempotency_key, current_hash)
+            await self.repo.flush()
+
             updated_id = await self.repo.reserve_show_seat(show_seat_id)
 
             if not updated_id:
@@ -44,11 +79,15 @@ class BookingService:
             show_payload = await self.repo.get_show_mail_payload(show_id)
             start_time, price, movie_title = show_payload
 
+            await self.repo.update_idempotency_success(x_idempotency_key, new_booking.id)
+
             await self.redis.json().set(map_key, f"$.{seat_number}.status", "booked")
             await self.redis.delete(lock_key)
 
             await self.repo.commit()
             await self.repo.refresh_booking(new_booking)
+
+            await self.redis.setex(redis_idemp_key, 86400, json.dumps({"hash": current_hash, "booking_id": new_booking.id}))
 
             formatted_time = start_time.strftime("%A, %d %b at %I:%M %p")
             send_booking_mail(
@@ -64,4 +103,4 @@ class BookingService:
 
         except Exception as e:
             await self.repo.rollback()
-            raise HTTPException(status_code=500, detail="Booking failed")
+            raise HTTPException(status_code=500, detail=str(e))
