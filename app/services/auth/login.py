@@ -25,6 +25,9 @@ class LoginUser:
 
         if not user or not verify_password(form_data.password, user.password):
             raise UserUnauthenticated()
+        
+        if user.is_verified == False:
+            raise UserNotVerified()
 
         # if user.is_verified == False:
         #     raise UserNotVerified()

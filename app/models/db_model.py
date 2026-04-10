@@ -317,3 +317,8 @@ class EventBookingSeat(Base):
 
     booking: Mapped["EventBooking"] = relationship("EventBooking", back_populates="seats")
     event_show_seat: Mapped["EventShowSeat"] = relationship("EventShowSeat", back_populates="booking_links")
+
+
+
+
+

@@ -6,6 +6,7 @@ from app.settings import Config
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.db import get_db
+from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from app.error.custom_exception import InvalidToken, UserNotFound
 from app.core.logg import log_function
