@@ -39,15 +39,14 @@ class ShowOut(ShowBase):
 
 
 class BookingCreate(BaseModel):
-    show_seat_id: int
-    show_id :int
-    seat_number: str
-    
+    show_id: int
+    seat_numbers: list[str] = Field(..., min_length=1)
+
 class BookingOut(BaseModel):
     id: int
     user_id: UUID
     show_id: int
-    seat_id: int
+    seat_numbers: list[str]
     status: BookingStatus
     booked_at: datetime
 

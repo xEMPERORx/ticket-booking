@@ -1,3 +1,4 @@
+import uuid
 from fastapi import APIRouter, Depends, status, Query
 from typing import Annotated, List
 
@@ -41,3 +42,12 @@ async def patch_theater(
 ):
 
    return await theater_service.update_theater(theater_id, theater_update)
+
+
+@router.post("/{user_id}/assign/{theater_id}")
+async def add_venue_admin(
+    user_id: uuid.UUID,
+    theater_id: int,
+    theater_service: Annotated[TheaterService,Depends(get_theater_service)]
+):
+    return await theater_service.venue_admin(user_id,theater_id)

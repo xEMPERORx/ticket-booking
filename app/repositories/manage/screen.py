@@ -1,6 +1,7 @@
+import uuid
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-
+from app.models.db_model import venuadmin
 from app.models.db_model import Screen, Theater
 from app.schema.manage import ScreenCreate
 
@@ -19,6 +20,16 @@ class ScreenRepository:
         await self.db.commit()
         await self.db.refresh(screen)
         return screen
+
+    async def is_theater_admin(self, user_id: uuid.UUID, theater_id: int) -> bool:
+
+        stmt = select(venuadmin).where(
+            venuadmin.c.user_id == user_id,
+            venuadmin.c.theater_id == theater_id
+        )
+        result = await self.db.execute(stmt)
+        return result.first() is not None
+
 
     async def get_by_id(self, screen_id: int) -> Screen | None:
         return await self.db.scalar(select(Screen).where(Screen.id == screen_id))

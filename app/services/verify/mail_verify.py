@@ -1,5 +1,5 @@
 from app.error.custom_exception import UserNotFound
-from app.services.verify.utils import decode_url_safe_token
+from app.services.verify.utils import decode_url_safe_token, EMAIL_TOKEN_MAX_AGE_SECONDS
 from fastapi.responses import JSONResponse
 from fastapi import status
 from app.repositories.auth.user import UserRepository
@@ -10,7 +10,7 @@ class VerifyMail:
          self.user_repo = user_repo
 
     async def verify_mail(self,token:str):
-        token_data = decode_url_safe_token(token)
+        token_data = decode_url_safe_token(token, max_age=EMAIL_TOKEN_MAX_AGE_SECONDS)
         user_email = token_data.get("email")
 
         if user_email:

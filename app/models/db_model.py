@@ -19,13 +19,18 @@ import uuid
 import enum
 
 user_roles = Table('user_roles', Base.metadata,
-    Column('user_id',UUID(as_uuid=True), ForeignKey('users.id'), primary_key=True),
-    Column('role_id', Integer, ForeignKey('roles.id'), primary_key=True)
+            Column('user_id',UUID(as_uuid=True), ForeignKey('users.id'), primary_key=True),
+            Column('role_id', Integer, ForeignKey('roles.id'), primary_key=True)
 )
 
 role_permissions = Table('role_permissions', Base.metadata,
-    Column('role_id', Integer, ForeignKey('roles.id'), primary_key=True),
-    Column('permission_id', Integer, ForeignKey('permissions.id'), primary_key=True)
+                Column('role_id', Integer, ForeignKey('roles.id'), primary_key=True),
+                Column('permission_id', Integer, ForeignKey('permissions.id'), primary_key=True)
+)
+
+venuadmin = Table('venuadmin',Base.metadata,
+            Column('theater_id',Integer,ForeignKey('theaters.id'),primary_key=True),
+            Column('user_id',UUID,ForeignKey('users.id'),primary_key=True)
 )
 
 class BookingStatus(str, enum.Enum):
@@ -75,7 +80,9 @@ class User(Base):
     roles = relationship("Role", secondary=user_roles, back_populates="users")
     bookings: Mapped[list["Booking"]] = relationship("Booking", back_populates="user")
     event_bookings: Mapped[list["EventBooking"]] = relationship("EventBooking", back_populates="user")
-
+    managed_theaters: Mapped[list["Theater"]] = relationship(
+        "Theater", secondary=venuadmin, back_populates="admins"
+    )
 
 class Movie(Base):
     __tablename__ = "movies"
@@ -98,6 +105,9 @@ class Theater(Base):
 
     screens: Mapped[list["Screen"]] = relationship("Screen", back_populates="theater")
     shows: Mapped[list["Show"]] = relationship("Show", back_populates="theater")
+    admins: Mapped[list["User"]] = relationship(
+        "User", secondary=venuadmin, back_populates="managed_theaters"
+    )
 
 
 class Screen(Base):
@@ -152,7 +162,7 @@ class ShowSeat(Base):
 
     show: Mapped["Show"] = relationship("Show", back_populates="show_seats")
     seat_master: Mapped["SeatMaster"] = relationship("SeatMaster", back_populates="show_seats")
-    booking: Mapped["Booking"] = relationship("Booking", back_populates="seat")
+    booking_links: Mapped[list["BookingSeat"]] = relationship("BookingSeat", back_populates="show_seat")
 
     __table_args__ = (UniqueConstraint('show_id', 'seat_master_id', name='_show_seat_uc'),)
 
@@ -162,13 +172,38 @@ class Booking(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     show_id: Mapped[int] = mapped_column(ForeignKey("shows.id"))
-    seat_id: Mapped[int] = mapped_column(ForeignKey("show_seats.id"))
     status: Mapped[BookingStatus] = mapped_column(Enum(BookingStatus), default=BookingStatus.CONFIRMED)
     booked_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
 
     user: Mapped["User"] = relationship("User", back_populates="bookings")
     show: Mapped["Show"] = relationship("Show", back_populates="bookings")
-    seat: Mapped["ShowSeat"] = relationship("ShowSeat", back_populates="booking")
+    seats: Mapped[list["BookingSeat"]] = relationship("BookingSeat", back_populates="booking", cascade="all, delete-orphan")
+
+
+class BookingSeat(Base):
+    __tablename__ = "booking_seats"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id", ondelete="CASCADE"), nullable=False)
+    show_seat_id: Mapped[int] = mapped_column(ForeignKey("show_seats.id"), nullable=False)
+
+    booking: Mapped["Booking"] = relationship("Booking", back_populates="seats")
+    show_seat: Mapped["ShowSeat"] = relationship("ShowSeat", back_populates="booking_links")
+
+    __table_args__ = (UniqueConstraint("show_seat_id", name="uq_booking_seat_show_seat"),)
+
+
+
+class IdempotencyKey(Base):
+    __tablename__ = "idempotency_keys"
+
+    key: Mapped[str] = mapped_column(String(255), primary_key=True)
+    request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id"), nullable=True)
+    status: Mapped[str] = mapped_column(String(20), default="STARTED")
+    created_at: Mapped[datetime] = mapped_column(default=datetime.utcnow)
+
+
 
 
 

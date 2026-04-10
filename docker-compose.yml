@@ -61,6 +61,16 @@ services:
       redis:
         condition: service_healthy
 
+  scheduler:
+    build: .
+    entrypoint: []
+    container_name: celery_scheduler
+    env_file: .env
+    command: python -m celery -A app.queue.celery beat --loglevel=info
+    depends_on:
+      redis:
+        condition: service_healthy
+
   db:
     image: postgres:15
     container_name: postgres_db

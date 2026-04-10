@@ -4,7 +4,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 from app.database.db import Base
-from app.models.db_model import User,Permission,Role
+from app.models.db_model import User,Permission,Role,BookingSeat
 from alembic import context
 
 from app.settings import Config
