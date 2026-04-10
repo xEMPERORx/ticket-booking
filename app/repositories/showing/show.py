@@ -1,5 +1,6 @@
 from datetime import datetime
-
+import uuid
+from app.models.db_model import venuadmin
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,6 +11,7 @@ from app.schema.showing import ShowCreate
 class ShowRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
+
 
     async def screen_exists(self, screen_id: int) -> bool:
         screen = await self.db.scalar(select(Screen).where(Screen.id == screen_id))

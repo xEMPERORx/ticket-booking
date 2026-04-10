@@ -7,6 +7,7 @@ from app.repositories.auth.user import UserRepository
 from app.settings import Config
 import logging
 from app.queue.task import send_email_bg
+from app.services.ui_templates import render_verification_email
 logger = logging.getLogger("todo")
 
 
@@ -20,11 +21,12 @@ class RegisterUser:
         try:
             token = utils.create_url_safe_token({"email": user_data.email})
             link = f"http://{Config.DOMAIN}/api/v1/auth/verify/{token}"
-            html = f"""
-            <h1>Verify your Email</h1>
-            <p>Please click this <a href="{link}">link</a> to verify your email</p>
-            """
-            send_email_bg.delay(recipients=[user_data.email], subject="verify your mail", body=html)
+            html = render_verification_email(user_data.username, link)
+            send_email_bg.delay(
+                recipients=[user_data.email],
+                subject="Verify your email address",
+                body=html,
+            )
             logger.info(f"Email sent successfully to {user_data.email}")
 
         except Exception as e:
@@ -49,7 +51,7 @@ class RegisterUser:
             password=hashed_password,
         )
 
-        # self.send_mail(user_data)
+        self.send_mail(user_data)
 
         return {
             "message":"Account Created Successfully! Check mail to verify your Account",

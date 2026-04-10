@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy import Select, and_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.db_model import Booking, BookingStatus, IdempotencyKey, Movie, Show, ShowSeat, User
+from app.models.db_model import Booking, BookingSeat, BookingStatus, IdempotencyKey, Movie, SeatMaster, Show, ShowSeat, User
 
 
 class BookingRepository:
@@ -20,11 +20,10 @@ class BookingRepository:
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def create_booking(self, user_id: uuid.UUID, show_id: int, seat_id: int) -> Booking:
+    async def create_booking(self, user_id: uuid.UUID, show_id: int) -> Booking:
         booking = Booking(
             user_id=user_id,
             show_id=show_id,
-            seat_id=seat_id,
             status=BookingStatus.CONFIRMED,
         )
         self.db.add(booking)
@@ -44,8 +43,28 @@ class BookingRepository:
         show_res = await self.db.execute(show_query)
         return show_res.fetchone()
 
+    async def add_booking_seats(self, booking_id: int, show_seat_ids: list[int]) -> None:
+        self.db.add_all(
+            [
+                BookingSeat(booking_id=booking_id, show_seat_id=show_seat_id)
+                for show_seat_id in show_seat_ids
+            ]
+        )
+        await self.db.flush()
+
+    async def get_booking_seat_numbers(self, booking_id: int) -> list[str]:
+        query = (
+            select(SeatMaster.seat_number)
+            .join(ShowSeat, ShowSeat.seat_master_id == SeatMaster.id)
+            .join(BookingSeat, BookingSeat.show_seat_id == ShowSeat.id)
+            .where(BookingSeat.booking_id == booking_id)
+            .order_by(SeatMaster.row_label, SeatMaster.column_no)
+        )
+        result = await self.db.execute(query)
+        return list(result.scalars().all())
+
     async def get_booking_by_id(self,id):
-        return await self.db.scalar(Select(Booking).where(Booking.id == id))
+        return await self.db.scalar(select(Booking).where(Booking.id == id))
 
     async def commit(self) -> None:
         await self.db.commit()

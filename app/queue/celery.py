@@ -1,13 +1,12 @@
 from celery import Celery
 from app.settings import Config
-
+from celery.schedules import crontab
 app = Celery(
     "app_worker",
-    broker=Config.REDIS_URL,  # Ensure this is in your Config
+    broker=Config.REDIS_URL,
     backend=Config.REDIS_URL
 )
 
-# Discover tasks from your task module
 app.autodiscover_tasks(['app.queue.task'])
 app.config_from_object("app.settings")
 
@@ -17,5 +16,20 @@ app.conf.update(
     worker_pool='prefork',
     task_track_started=True,
 )
+
+app.conf.beat_schedule = {
+
+    "trigger-24h-reminders-every-15m": {
+        "task": "trigger_reminder_checks",
+        "schedule": crontab(minute="*/15"),
+        "args": (24,),
+    },
+
+    "trigger-2h-reminders-every-5m": {
+        "task": "trigger_reminder_checks",
+        "schedule": crontab(minute="*/5"),
+        "args": (2,),
+    },
+}
 
 app.conf.timezone = 'Asia/Kolkata'

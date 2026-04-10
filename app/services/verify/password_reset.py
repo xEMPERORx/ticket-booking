@@ -1,7 +1,7 @@
 from app.error.custom_exception import UserNotFound
 from app.schema.user import UserNewPassword
 from app.services.auth.auth import get_password_hash
-from app.services.verify.utils import decode_url_safe_token
+from app.services.verify.utils import EMAIL_TOKEN_MAX_AGE_SECONDS, decode_url_safe_token
 from fastapi.responses import JSONResponse
 from fastapi import HTTPException, status
 from app.database.redis_db import redis_connect
@@ -20,7 +20,7 @@ class PasswordReset:
         if not stored_email:
             raise HTTPException(status_code=400, detail="Link expired or already used")
 
-        token_data = decode_url_safe_token(token)
+        token_data = decode_url_safe_token(token, max_age=EMAIL_TOKEN_MAX_AGE_SECONDS)
         user_email = token_data.get("email")
 
         if user_email:

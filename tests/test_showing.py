@@ -139,6 +139,17 @@ async def setup_catalog(ac: AsyncClient):
         },
     )
 
+    await ac.post(
+        "/api/v1/seats/",
+        json={
+            "screen_id": screen_id,
+            "seat_number": "A2",
+            "row_label": "A",
+            "column_no": 2,
+            "seat_type": "SILVER",
+        },
+    )
+
     return movie_id, theater_id, screen_id
 
 
@@ -205,14 +216,19 @@ async def test_show_seat_map_and_booking_flow(ac: AsyncClient):
 
     headers = {"Authorization": f"Bearer {token}"}
 
-    lock_response = await ac.post(f"/api/v1/bookings/lock/{show_id}/A1/A1", headers=headers)
+    lock_response = await ac.post(
+        f"/api/v1/bookings/lock/{show_id}",
+        params=[("seat_number", "A1"), ("seat_number", "A2")],
+        headers=headers,
+    )
     assert lock_response.status_code == 200
 
     confirm_response = await ac.post(
         "/api/v1/bookings/confirm",
-        json={"show_seat_id": 1, "show_id": show_id, "seat_number": "A1"},
+        json={"show_id": show_id, "seat_numbers": ["A1", "A2"]},
         headers=headers,
     )
     assert confirm_response.status_code == 200
     assert confirm_response.json()["show_id"] == show_id
     assert confirm_response.json()["status"] == "confirmed"
+    assert confirm_response.json()["seat_numbers"] == ["A1", "A2"]

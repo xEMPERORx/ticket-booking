@@ -1,6 +1,5 @@
 from fastapi import HTTPException
-from app.database.redis_db import redis_connect
-from app.models.db_model import Show
+from app.models.db_model import User
 from app.repositories.showing.show import ShowRepository
 from app.schema.showing import ShowCreate, ShowUpdate
 from app.services.manage.sync import SyncService
@@ -11,8 +10,16 @@ class ShowService:
         self.repo = repo
         self.sync_service = sync_service
 
-    async def create_show(self, show_data: ShowCreate):
+    async def create_show(self, show_data: ShowCreate,current_user:User):
         """Adds a show and checks for screen availability/overlaps"""
+
+        # is_admin = await self.repo.is_theater_admin(current_user.id, show_data.theater_id)
+
+        # if not is_admin:
+        #     raise HTTPException(
+        #         status_code=403,
+        #         detail="Access Denied: You do not have admin rights for this theater."
+        #     )
 
         screen_exists = await self.repo.screen_exists(show_data.screen_id)
         if not screen_exists:

@@ -1,5 +1,6 @@
 from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException
+from app.models.db_model import User
 from app.repositories.manage.screen import ScreenRepository
 from app.schema.manage import ScreenCreate, ScreenUpdate
 
@@ -8,8 +9,18 @@ class ScreenService:
     def __init__(self, repo: ScreenRepository):
         self.repo = repo
 
-    async def create_screen(self, screen_data: ScreenCreate):
+    async def create_screen(self, screen_data: ScreenCreate,current_user:User):
         """Business logic for creating a Screen"""
+
+        is_admin = await self.repo.is_theater_admin(current_user.id, screen_data.theater_id)
+
+        if not is_admin:
+            raise HTTPException(
+                status_code=403,
+                detail="Access Denied: You do not have admin rights for this theater."
+            )
+
+
         theater_exists = await self.repo.theater_exists(screen_data.theater_id)
         if not theater_exists:
             raise HTTPException(status_code=404, detail=f"Theater with id {screen_data.theater_id} not found")

@@ -1,3 +1,4 @@
+import uuid
 from fastapi import HTTPException
 from app.core.esclient import es_client
 from app.repositories.manage.theater import TheaterRepository
@@ -33,6 +34,10 @@ class TheaterService:
             print(f"Failed to index theater {new_theater.name}: {e}")
 
         return new_theater
+
+    async def venue_admin(self,user_id:uuid.UUID,theater_id:int):
+        result = await self.repo.add_venueadmin(user_id, theater_id)
+        return result
 
     async def get_theater_by_id(self, theater_id: int):
         """Fetches a specific theater"""

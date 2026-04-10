@@ -12,7 +12,7 @@ class SeatService:
 
     async def create_seat(self, seat_data: SeatMasterCreate) -> SeatMaster:
         """Adds a single physical seat to a screen"""
-
+        
         screen_exists = await self.repo.screen_exists(seat_data.screen_id)
         if not screen_exists:
             raise HTTPException(status_code=404, detail="Screen not found")
