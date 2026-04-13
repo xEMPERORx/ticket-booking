@@ -2,7 +2,7 @@ from app.schema.user import TokenResponse,TokenRefreshRequest
 from app.repositories.auth.token import RefreshTokenRepository
 from app.services.auth.auth import create_access_token,create_refresh_token
 from fastapi import HTTPException
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.settings import Config
 
 REFRESH_EXPIRE = Config.REFRESH_TOKEN_EXPIRE
@@ -27,7 +27,7 @@ class Refresh:
                 detail="Security breach detected. All sessions invalidated. Please login again."
             )
 
-        if db_token.expires_at < datetime.utcnow():
+        if db_token.expires_at < datetime.now(timezone.utc):
             await self.token_repo.delete_instance(db_token)
             raise HTTPException(status_code=401, detail="Refresh token expired")
 
@@ -40,7 +40,7 @@ class Refresh:
         await self.token_repo.create(
             token=new_refresh_token,
             user_id=user_id,
-            expires_at=datetime.utcnow() + timedelta(days=REFRESH_EXPIRE),
+            expires_at=datetime.now(timezone.utc) + timedelta(days=REFRESH_EXPIRE),
         )
 
         return TokenResponse(

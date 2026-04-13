@@ -62,7 +62,7 @@ async def login_user(
 async def logout_user(
     response:Response,
     logout_service: Annotated[LogoutUser, Depends(get_logout_service)],
-    refresh_token:Optional[str] = Cookie(None, alias="refresh_token"),
+    refresh_token: Annotated[Optional[str], Cookie(alias="refresh_token")] = None
 ):
     """
     Implement the Logout Functionality

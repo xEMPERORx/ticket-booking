@@ -12,10 +12,10 @@ router = APIRouter(tags=["Search"])
 @router.get("/search", response_model=SearchResponse)
 async def general_search(
     search_service: Annotated[SearchService, Depends(get_search_service)],
-    q: str = Query(..., min_length=2),
-    resource_type: str = Query(None, alias="type"),
-    page: int = Query(1, ge=1),
-    limit: int = Query(10, ge=1, le=100),
+    q: Annotated[str, Query(min_length=2)],
+    resource_type: Annotated[str,Query(alias="type")]=None,
+    page: Annotated[int ,Query(ge=1)]=1,
+    limit: Annotated[int,Query(ge=1, le=100)]=10,
 ):
     return await search_service.search(
         query_text=q,
