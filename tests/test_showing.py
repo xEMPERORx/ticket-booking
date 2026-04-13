@@ -28,20 +28,31 @@ class _FakeJson:
             return [current]
         return current
 
-    async def set(self, key: str, path: str, value):
+    async def set(self, key: str, path: str, value) -> bool:
+        if not path:
+            return False
+
         if path == "$":
             self.parent.data[key] = value
             return True
 
         obj = self.parent.data.setdefault(key, {})
+        if not isinstance(obj, dict):
+            return False
+
         parts = path.replace("$.", "").split(".")
 
-        if len(parts) == 2:
-            obj.setdefault(parts[0], {})[parts[1]] = value
+        try:
+            if len(parts) == 2:
+                target = obj.setdefault(parts[0], {})
+                if isinstance(target, dict):
+                    target[parts[1]] = value
+                    return True
+                return False
+            obj[parts[0]] = value
             return True
-
-        obj[parts[0]] = value
-        return True
+        except (TypeError, KeyError, IndexError):
+            return False
 
 
 class FakeRedis:

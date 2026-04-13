@@ -30,7 +30,7 @@ async def confirm_booking(
     booking_data: BookingCreate,
     service: Annotated[BookingService, Depends(get_booking_service)],
     user: Annotated[User,Depends(get_current_user)],
-    x_idempotency_key: str = Header(...)
+    x_idempotency_key: Annotated[str, Header()]
 ):
     return await service.finalize_booking(
         user_id=user.id,

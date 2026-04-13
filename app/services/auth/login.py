@@ -1,8 +1,8 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi import Response
 from app.schema.user import TokenResponse
-from app.error.custom_exception import UserUnauthenticated
+from app.error.custom_exception import UserNotVerified, UserUnauthenticated
 from app.services.auth.auth import verify_password,create_access_token,create_refresh_token
 from app.settings import Config
 from app.repositories.auth.user import UserRepository
@@ -25,21 +25,18 @@ class LoginUser:
 
         if not user or not verify_password(form_data.password, user.password):
             raise UserUnauthenticated()
-        
+
         if user.is_verified == False:
             raise UserNotVerified()
 
-        # if user.is_verified == False:
-        #     raise UserNotVerified()
-
         access_token = create_access_token({"id":str(user.id)})
         refresh_token = create_refresh_token({"id":str(user.id)})
-        response.set_cookie(key="refresh_token", value=refresh_token, httponly=True, secure=True if ENV == "production" else False, samesite="lax", max_age=datetime.utcnow()+timedelta(days=REFRESH_EXPIRE) )
+        response.set_cookie(key="refresh_token", value=refresh_token, httponly=True, secure=True if ENV == "production" else False, samesite="lax", max_age=datetime.now(timezone.utc)+timedelta(days=REFRESH_EXPIRE) )
 
         await self.token_repo.create(
             token=refresh_token,
             user_id=user.id,
-            expires_at=datetime.utcnow()+timedelta(days=REFRESH_EXPIRE),
+            expires_at=datetime.now(timezone.utc)+timedelta(days=REFRESH_EXPIRE),
         )
 
         return TokenResponse(

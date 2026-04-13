@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from authlib.integrations.starlette_client import OAuth
 from fastapi import HTTPException, Request, status
@@ -67,7 +67,7 @@ class GoogleOAuthService:
 			expires_delta=timedelta(minutes=Config.ACCESS_TOKEN_EXPIRE_MINUTES),
 			auth_method="google",
 		)
-		refresh_expiry = datetime.utcnow() + timedelta(days=Config.REFRESH_TOKEN_EXPIRE)
+		refresh_expiry = datetime.now(timezone.utc) + timedelta(days=Config.REFRESH_TOKEN_EXPIRE)
 		refresh_token = create_refresh_token(
 			subject={"id": str(user.id)},
 			expires_delta=timedelta(days=Config.REFRESH_TOKEN_EXPIRE),

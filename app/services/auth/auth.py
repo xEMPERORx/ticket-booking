@@ -1,7 +1,7 @@
 import bcrypt
 from fastapi.security import OAuth2PasswordBearer
 import jwt
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.settings import Config
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -47,9 +47,9 @@ def create_access_token(subject: dict , expires_delta: Optional[timedelta] = Non
     """
     to_encode = subject.copy()
     if expires_delta is not None:
-        expires = datetime.utcnow() + expires_delta
+        expires = datetime.now(timezone.utc) + expires_delta
     else:
-        expires = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+        expires = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
 
     to_encode.update({"exp": expires, "auth_method":auth_method})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, ALGORITHM)
@@ -62,9 +62,9 @@ def create_refresh_token(subject: dict, expires_delta: Optional[timedelta] = Non
     Create a Refresh JWT access token with an expiration time.
     """
     if expires_delta is not None:
-        expires = datetime.utcnow() + expires_delta
+        expires = datetime.now(timezone.utc) + expires_delta
     else:
-        expires = datetime.utcnow() + timedelta(days=7)
+        expires = datetime.now(timezone.utc) + timedelta(days=7)
 
     to_encode = {"exp": expires, "user": subject}
     encoded_jwt = jwt.encode(to_encode, REFRESH_SECRET_KEY, ALGORITHM)

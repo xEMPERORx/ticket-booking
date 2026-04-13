@@ -161,16 +161,16 @@ class EventBookingService:
                 await self.redis.json().set(map_key, f"$.{seat_number}.status", "booked")
                 await self.redis.delete(lock_key)
 
-            formatted_time = start_time.strftime("%A, %d %b at %I:%M %p")
-            send_event_booking_mail(
-                email=user_email,
-                booking_id=booking.id,
-                event_title=event_title,
-                venue_name=venue_name,
-                show_time=formatted_time,
-                booking_detail=", ".join(booking_data.seat_numbers),
-                price=float(total_amount),
-            )
+            # formatted_time = start_time.strftime("%A, %d %b at %I:%M %p")
+            # send_event_booking_mail(
+            #     email=user_email,
+            #     booking_id=booking.id,
+            #     event_title=event_title,
+            #     venue_name=venue_name,
+            #     show_time=formatted_time,
+            #     booking_detail=", ".join(booking_data.seat_numbers),
+            #     price=float(total_amount),
+            # )
 
             return booking
 
