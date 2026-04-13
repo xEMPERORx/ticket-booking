@@ -38,6 +38,10 @@ class ShowOut(ShowBase):
     model_config = ConfigDict(from_attributes=True)
 
 
+class LockingData(BaseModel):
+    show_id: int
+    seat_numbers: list[str] = Field(..., min_length=1)
+
 class BookingCreate(BaseModel):
     show_id: int
     seat_numbers: list[str] = Field(..., min_length=1)
