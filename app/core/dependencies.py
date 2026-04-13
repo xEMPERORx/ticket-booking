@@ -26,8 +26,7 @@ class Amazing:
         result = await self.db.execute(stmt)
         return result.first() is not None
 
-
-async def get_amazing_service(db: Annotated[AsyncSession, Depends(get_db)]) -> Amazing:
+def get_amazing_service(db: Annotated[AsyncSession, Depends(get_db)]) -> Amazing:
     return Amazing(db=db)
 
 

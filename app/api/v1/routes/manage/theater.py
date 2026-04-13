@@ -1,6 +1,6 @@
 import uuid
 from fastapi import APIRouter, Depends, status, Query
-from typing import Annotated, List
+from typing import Annotated, List, Optional
 
 from app.core.dependency_factory import get_theater_service
 from app.schema.manage import TheaterCreate, TheaterOut, TheaterUpdate
@@ -25,7 +25,7 @@ async def read_theater(
 @router.get("/", response_model=List[TheaterOut])
 async def list_theaters(
     theater_service: Annotated[TheaterService, Depends(get_theater_service)],
-    city: str = Query(None, description="Filter theaters by city"),
+    city: Annotated[Optional[str], Query(description="Filter theaters by city")] = None,
     skip: int = 0,
     limit: int = 20
 ):
