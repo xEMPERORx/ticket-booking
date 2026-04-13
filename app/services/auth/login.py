@@ -31,12 +31,12 @@ class LoginUser:
 
         access_token = create_access_token({"id":str(user.id)})
         refresh_token = create_refresh_token({"id":str(user.id)})
-        response.set_cookie(key="refresh_token", value=refresh_token, httponly=True, secure=True if ENV == "production" else False, samesite="lax", max_age=datetime.now(timezone.utc)+timedelta(days=REFRESH_EXPIRE) )
+        response.set_cookie(key="refresh_token", value=refresh_token, httponly=True, secure=True if ENV == "production" else False, samesite="lax", max_age=datetime.utcnow()+timedelta(days=REFRESH_EXPIRE) )
 
         await self.token_repo.create(
             token=refresh_token,
             user_id=user.id,
-            expires_at=datetime.now(timezone.utc)+timedelta(days=REFRESH_EXPIRE),
+            expires_at=datetime.utcnow()+timedelta(days=REFRESH_EXPIRE),
         )
 
         return TokenResponse(

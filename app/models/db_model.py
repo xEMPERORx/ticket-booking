@@ -9,6 +9,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Table,
+    Text,
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped,mapped_column,relationship
@@ -322,3 +323,17 @@ class EventBookingSeat(Base):
 
 
 
+
+class EmailTemplateConfig(Base):
+    __tablename__ = "email_template_configs"
+
+    slug = Column(String, primary_key=True, index=True)
+    title = Column(String)
+    eyebrow = Column(String)
+    headline = Column(String)
+    subtext = Column(Text)
+    footer_line = Column(String)
+    footer_note = Column(String)
+    accent_start = Column(String)
+    accent_end = Column(String)
+    cta_label = Column(String, nullable=True)

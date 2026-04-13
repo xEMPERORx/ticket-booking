@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager, contextmanager
 from html import escape
-from typing import Iterable
+from typing import Annotated, Iterable
 
+from fastapi import Depends
 from jinja2 import Template
+from sqlalchemy import select
 
+from app.database.db import get_db
+from app.models.db_model import EmailTemplateConfig
+from sqlalchemy.ext.asyncio import AsyncSession
 
 EMAIL_TEMPLATE = Template(
     """
@@ -176,6 +182,46 @@ EMAIL_TEMPLATE = Template(
 </html>
 """
 )
+
+async def get_rendered_mail(slug: str, context: dict) -> str:
+    # 2. Use 'async with' to handle the async generator
+    async with asynccontextmanager(get_db)() as db:
+        # 3. Use async-compatible select (SQLAlchemy 2.0 style)
+        result = await db.execute(
+            select(EmailTemplateConfig).where(EmailTemplateConfig.slug == slug)
+        )
+        config = result.scalars().first()
+
+        if not config:
+            raise ValueError(f"No email configuration found for slug: {slug}")
+
+        return render_dynamic_email(config, context)
+
+def render_dynamic_email(db_config: EmailTemplateConfig, context: dict) -> str:
+    """
+    db_config: The row from EmailTemplateConfig table
+    context: A dictionary of variables like {"username": "Amit", "price": 500}
+    """
+
+    rendered_headline = Template(db_config.headline).render(**context)
+    rendered_subtext = Template(db_config.subtext).render(**context)
+
+    return _render_email(
+        title=db_config.title,
+        eyebrow=db_config.eyebrow,
+        headline=rendered_headline,
+        subtext=rendered_subtext,
+        details=context.get("details", []),
+        footer_line=db_config.footer_line,
+        footer_note=db_config.footer_note,
+        accent_start=db_config.accent_start,
+        accent_end=db_config.accent_end,
+        cta_label=db_config.cta_label,
+        cta_url=context.get("cta_url",None),
+        secondary_label=context.get("secondary_label",None),
+        secondary_url=context.get("secondary_url",None),
+    )
+
 
 
 def _render_email(

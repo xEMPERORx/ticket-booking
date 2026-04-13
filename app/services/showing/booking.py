@@ -127,7 +127,7 @@ class BookingService:
             await self.redis.setex(redis_idemp_key, 86400, json.dumps({"hash": current_hash, "booking_id": new_booking.id}))
 
             formatted_time = start_time.strftime("%A, %d %b at %I:%M %p")
-            send_booking_mail(
+            await send_booking_mail(
                 email=user_email,
                 booking_id=new_booking.id,
                 movie_title=movie_title,
@@ -135,7 +135,7 @@ class BookingService:
                 seat_number=", ".join(normalized_seat_numbers),
                 price=float(price)
             )
-        except Exception:
-            pass
+        except Exception as ex:
+            raise HTTPException(status_code=404,detail={ex})
 
         return response_payload
