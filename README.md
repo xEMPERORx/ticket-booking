@@ -7,3 +7,4 @@
 
 ### to run celery worker
     `uv run celery -A app.queue.celery worker --loglevel=info`
+

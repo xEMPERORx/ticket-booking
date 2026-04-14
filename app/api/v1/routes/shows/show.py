@@ -13,7 +13,7 @@ router = APIRouter(tags=["show"])
 async def schedule_show(
     show: ShowCreate,
     show_service: Annotated[ShowService, Depends(get_show_service)],
-    current_user: Annotated[User, Depends(TheaterAccessChecker(ShowCreate))]
+    current_user: Annotated[User, Depends(TheaterAccessChecker())]
 ):
     return await show_service.create_show(show,current_user)
 
