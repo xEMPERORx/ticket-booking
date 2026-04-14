@@ -1,6 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager
-from app.api.v1.routes import auth,google_oauth, payment,roles,permission, search
+from app.api.v1.routes import auth, email,google_oauth, payment,roles,permission, search
 from app.api.v1.routes.manage import event, movie,screen,seat_master,theater
 from app.api.v1.routes.shows import booking, event_booking, eventseat,show,showseat
 from fastapi import FastAPI
@@ -67,6 +67,7 @@ app.add_middleware(
 register_exception(app)
 
 app.include_router(google_oauth.router)
+app.include_router(email.router,prefix='/api/v1/email')
 app.include_router(auth.router, prefix='/api/v1/auth')
 app.include_router(roles.router,prefix='/api/v1/role')
 app.include_router(permission.router,prefix='/api/v1/permission')
