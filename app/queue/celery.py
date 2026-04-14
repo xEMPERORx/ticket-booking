@@ -17,19 +17,19 @@ app.conf.update(
     task_track_started=True,
 )
 
-app.conf.beat_schedule = {
+# app.conf.beat_schedule = {
 
-    "trigger-24h-reminders-every-15m": {
-        "task": "trigger_reminder_checks",
-        "schedule": crontab(minute="*/15"),
-        "args": (24,),
-    },
+#     "trigger-24h-reminders-every-15m": {
+#         "task": "trigger_reminder_checks",
+#         "schedule": crontab(minute="*/15"),
+#         "args": (24,),
+#     },
 
-    "trigger-2h-reminders-every-5m": {
-        "task": "trigger_reminder_checks",
-        "schedule": crontab(minute="*/5"),
-        "args": (2,),
-    },
-}
+#     "trigger-2h-reminders-every-5m": {
+#         "task": "trigger_reminder_checks",
+#         "schedule": crontab(minute="*/5"),
+#         "args": (2,),
+#     },
+# }
 
 app.conf.timezone = 'Asia/Kolkata'

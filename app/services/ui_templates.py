@@ -1,9 +1,11 @@
 from __future__ import annotations
-
+from contextlib import asynccontextmanager
 from html import escape
-from typing import Iterable
-
+from typing import  Iterable
 from jinja2 import Template
+from sqlalchemy import select
+from app.database.db import get_db
+from app.models.db_model import EmailTemplateConfig
 
 
 EMAIL_TEMPLATE = Template(
@@ -177,6 +179,40 @@ EMAIL_TEMPLATE = Template(
 """
 )
 
+async def get_rendered_mail(slug: str, context: dict) -> str:
+    async with asynccontextmanager(get_db)() as db:
+        result = await db.execute(
+            select(EmailTemplateConfig).where(EmailTemplateConfig.slug == slug)
+        )
+        config = result.scalars().first()
+
+        if not config:
+            raise ValueError(f"No email configuration found for slug: {slug}")
+
+        return render_dynamic_email(config, context)
+
+
+def render_dynamic_email(db_config: EmailTemplateConfig, context: dict) -> str:
+    rendered_headline = Template(db_config.headline).render(**context)
+    rendered_subtext = Template(db_config.subtext).render(**context)
+
+    return _render_email(
+        title=db_config.title,
+        eyebrow=db_config.eyebrow,
+        headline=rendered_headline,
+        subtext=rendered_subtext,
+        details=context.get("details", []),
+        footer_line=db_config.footer_line,
+        footer_note=db_config.footer_note,
+        accent_start=db_config.accent_start,
+        accent_end=db_config.accent_end,
+        cta_label=db_config.cta_label,
+        cta_url=context.get("cta_url",None),
+        secondary_label=context.get("secondary_label",None),
+        secondary_url=context.get("secondary_url",None),
+    )
+
+
 
 def _render_email(
     *,
@@ -249,32 +285,6 @@ def render_password_reset_email(username: str, reset_url: str) -> str:
     )
 
 
-def render_booking_confirmation_email(
-    *,
-    booking_id: int,
-    movie_title: str,
-    show_time: str,
-    seat_numbers: Iterable[str],
-    price: float,
-) -> str:
-    seats = ", ".join(seat_numbers)
-    return _render_email(
-        title="Booking confirmed",
-        eyebrow="Ticket issued",
-        headline=f"Your seats for {escape(movie_title)} are confirmed.",
-        subtext="Your payment cleared successfully and your booking has been created.",
-        details=[
-            ("Booking ID", f"#{booking_id}"),
-            ("Movie", escape(movie_title)),
-            ("Show time", escape(show_time)),
-            ("Seats", escape(seats)),
-            ("Amount paid", f"Rs {price:.2f}"),
-        ],
-        footer_line="Please show this email at the theater entrance.",
-        footer_note="If you need help, contact support with your booking ID.",
-        accent_start="#06b6d4",
-        accent_end="#3b82f6",
-    )
 
 
 def render_booking_success_page(
@@ -323,9 +333,6 @@ def render_payment_cancel_page(*, movie_title: str, seats: Iterable[str], amount
     )
 
 def render_payment_checkout_page(session: dict, supported_cards: list[dict]) -> str:
-    # We embed the card selection and a simulated "Pay" button into the template
-    # Since this is a mock GUI, we link to the callback directly as per your router logic
-
     test_cards_info = " | ".join([f"{c['label']}: {c['number']}" for c in supported_cards])
 
     return _render_email(
@@ -359,8 +366,7 @@ def render_payment_result_page(
     accent_start: str,
     accent_end: str,
 ) -> str:
-    # This handles errors like "Session Expired" or "Payment Failed"
-    # while maintaining your specific visual style
+
     return _render_email(
         title=title,
         eyebrow=eyebrow,
