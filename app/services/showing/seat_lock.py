@@ -7,24 +7,30 @@ class SeatLockService:
 
     async def lock_seat(self, show_id: int, seat_number: list[str], user_id: str):
         map_key = f"seat_map:{show_id}"
-        paths = [f"$.{s}" for s in seat_number]
-        all_data = await self.redis.json().get(map_key, *paths)
-
+        async with self.redis.pipeline() as pipe:
+            for s in seat_number:
+                # Explicitly fetch only the fields we need
+                pipe.json().get(map_key, f"$.{s}.status", f"$.{s}.id")
+            raw_results = await pipe.execute()
         lock_keys = []
         try:
-            for s_num in seat_number:
-                seat_list = all_data.get(f"$.{s_num}")
-                if not seat_list: raise HTTPException(404, f"{s_num} not found")
+            for s_num, result in zip(seat_number, raw_results):
 
-                seat = seat_list[0]
-                if seat["status"] == "booked": raise HTTPException(409, f"{s_num} booked")
+                status_list = result.get(f"$.{s_num}.status")
+                id_list = result.get(f"$.{s_num}.id")
 
-                lock_keys.append(f"seat_lock:{show_id}:{seat['id']}")
+                if not status_list or not id_list:
+                    raise HTTPException(404, f"Seat {s_num} not found")
+
+                if status_list[0] == "booked":
+                    raise HTTPException(409, f"Seat {s_num} is already booked")
+
+                lock_keys.append(f"seat_lock:{show_id}:{id_list[0]}")
 
 
             async with self.redis.pipeline(transaction=True) as pipe:
                 for l_key in lock_keys:
-                    pipe.set(l_key, user_id, ex=600, nx=True)
+                    pipe.set(l_key, user_id, ex=30, nx=True)
                 lock_results = await pipe.execute()
 
 
