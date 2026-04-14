@@ -19,15 +19,11 @@ def register_logger_middelware(app: FastAPI):
         logger.info(f"Request: {method} {url} from {client_ip}")
 
         try:
-            # 1. Attempt to process the request
             response = await call_next(request)
-            # Log successful response
             logger.info(f"Response: {method} {url} returned {response.status_code}")
             return response
 
         except Exception as exc:
             logger.error(f"Middleware caught {type(exc).__name__}: {str(exc)}")
-            # Look for the handler registered for 'Exception' (the catch-all)
             handler = app.exception_handlers.get(Exception)
-            # If no Exception handler exists, fall back to GlobalError handler
             return await handler(request, exc)

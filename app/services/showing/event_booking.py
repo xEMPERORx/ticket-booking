@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from app.models.db_model import EventFormat
 from app.repositories.showing.event_booking import EventBookingRepository
 from app.schema.event import EventSeatBookingCreate, EventSectionBookingCreate
-from app.services.ticket_mail import send_event_booking_mail
+from app.services.ticket_mail import send_event_seated_mail, send_event_section_mail
 
 
 class EventBookingService:
@@ -76,15 +76,16 @@ class EventBookingService:
             await self.repo.refresh_booking(booking)
 
             formatted_time = start_time.strftime("%A, %d %b at %I:%M %p")
-            # send_event_booking_mail(
-            #     email=user_email,
-            #     booking_id=booking.id,
-            #     event_title=event_title,
-            #     venue_name=venue_name,
-            #     show_time=formatted_time,
-            #     booking_detail=f"Section {section.name} x{booking_data.quantity}",
-            #     price=float(total_amount),
-            # )
+            send_event_section_mail(
+                email=user_email,
+                booking_id=booking.id,
+                event_title=event_title,
+                venue_name=venue_name,
+                show_time=formatted_time,
+                section_name=f"Section {section.name}",
+                quantity=booking_data.quantity,
+                price=float(total_amount),
+            )
 
             return booking
 
@@ -162,13 +163,13 @@ class EventBookingService:
                 await self.redis.delete(lock_key)
 
             formatted_time = start_time.strftime("%A, %d %b at %I:%M %p")
-            send_event_booking_mail(
+            send_event_seated_mail(
                 email=user_email,
                 booking_id=booking.id,
                 event_title=event_title,
                 venue_name=venue_name,
                 show_time=formatted_time,
-                booking_detail=", ".join(booking_data.seat_numbers),
+                seat_numbers=", ".join(booking_data.seat_numbers),
                 price=float(total_amount),
             )
 
