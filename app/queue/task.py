@@ -38,7 +38,6 @@ def async_task(f):
     return wrapper
 
 
-
 @app.task(name="send_email_bg")
 def send_email_bg(recipients: list[str], subject: str, body: str):
 

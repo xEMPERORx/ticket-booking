@@ -19,7 +19,7 @@ async def lock_seat_endpoint(
     """Triggers the 10-minute Redis lock for a specific seat"""
     return await service.lock_seat(
         show_id=lockdata.show_id,
-        seat_number=lockdata.seat_number,
+        seat_number=lockdata.seat_numbers,
         user_id= str(current_user.id)
     )
 

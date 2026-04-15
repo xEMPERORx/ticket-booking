@@ -30,7 +30,7 @@ class SeatLockService:
 
             async with self.redis.pipeline(transaction=True) as pipe:
                 for l_key in lock_keys:
-                    pipe.set(l_key, user_id, ex=600, nx=True)
+                    pipe.set(l_key, user_id, ex=30, nx=True)
                 lock_results = await pipe.execute()
 
 

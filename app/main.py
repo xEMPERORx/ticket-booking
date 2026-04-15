@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from app.api.v1.routes import auth, email,google_oauth, payment,roles,permission, search
 from app.api.v1.routes.manage import event, movie,screen,seat_master,theater
@@ -11,12 +12,16 @@ from app.middleware.ratelimiting_middelware import register_ratelimit_middelware
 from app.error.register_error import register_exception
 from starlette.middleware.sessions import SessionMiddleware
 from fastapi.middleware.cors import CORSMiddleware
-
+from app.settings import Config
+from app.worker import monitor_seat_locks
+import redis.asyncio as redis
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     index_name = "search_index"
     try:
+        redis_client = redis.from_url(Config.REDIS_URL, decode_responses=True)
+        worker_task = asyncio.create_task(monitor_seat_locks(redis_client))
         if await es_client.ping():
             print("Connected to Elasticsearch successfully!")
 
@@ -30,9 +35,15 @@ async def lifespan(app: FastAPI):
         print(f"Error during ES initialization: {e}")
 
     yield
-
+    worker_task.cancel()
     await close_es_client()
     print("Elasticsearch connection closed.")
+    try:
+        await worker_task
+    except asyncio.CancelledError:
+        pass
+    await redis.close()
+
 
 
 app = FastAPI(lifespan=lifespan)
