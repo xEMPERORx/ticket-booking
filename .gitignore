@@ -31,3 +31,4 @@ archive.zip
 .DS_Store
 app.log
 .codspeed
+.*.env

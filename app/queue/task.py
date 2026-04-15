@@ -12,8 +12,8 @@ from app.queue.celery import app
 from app.services.verify import mail_config
 from app.services.verify.mail_config import create_message
 
-
-redis = redis_connect()
+# db = Depends(get_db())
+# redis = redis_connect()
 
 @app.task(name="send_email_bg")
 def send_email_bg(recipients: list[str], subject: str, body: str):
@@ -42,7 +42,7 @@ HTML_TEMPLATE = """
 """
 
 # @app.task(bind=True, max_retries=3)
-# def send_reminder(booking_id: int, hours_before: int,db = Depends(get_db)):
+# def send_reminder(self, booking_id: int, hours_before: int):
 #     redis_key = f"reminder:{hours_before}h:{booking_id}"
 
 #     if not redis.set(redis_key, "sent", nx=True, ex=172800):
@@ -84,14 +84,14 @@ HTML_TEMPLATE = """
 #     except Exception as exc:
 #         redis.delete(redis_key)
 #         print(f"Retrying email for {user_email} due to: {exc}")
-
+#         raise self.retry(exc=exc, countdown=60)
 
 
 # @app.task(name="trigger_reminder_checks")
-# def trigger_reminder_checks(hours_before: int,db = Depends(get_db)):
-#     now = datetime.now(timezone.utc)
-#     upper_limit = now + timedelta(hours=hours_before)
-#     lower_limit = now + timedelta(hours=hours_before, minutes=-15)
+# def trigger_reminder_checks(hours_before: int):
+#     now = datetime.utcnow()
+#     upper_limit = now + datetime.timedelta(hours=hours_before)
+#     lower_limit = now + datetime.timedelta(hours=hours_before, minutes=-15)
 
 #     stmt = (
 #         select(Booking.id)
