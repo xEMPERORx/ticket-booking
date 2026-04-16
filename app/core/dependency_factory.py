@@ -1,6 +1,8 @@
 from typing import Annotated
+from app.repositories.email.email import EmailTemplateRepository
 from app.repositories.showing.event_booking import EventBookingRepository
 from app.repositories.showing.event_show_seat import EventShowSeatRepository
+from app.services.email.email import EmailTemplateService
 from app.services.showing.event_booking import EventBookingService
 from app.services.showing.event_seat import EventSeatService
 from fastapi import BackgroundTasks, Depends
@@ -282,3 +284,10 @@ def get_google_oauth_service(
     token_repo: Annotated[RefreshTokenRepository, Depends(get_refresh_token_repository)],
 ) -> GoogleOAuthService:
     return GoogleOAuthService(user_repo, token_repo)
+
+
+async def get_email_repo(db: AsyncSession = Depends(get_db)):
+    return EmailTemplateRepository(db)
+
+async def get_email_service(repo: Annotated[EmailTemplateRepository , Depends(get_email_repo)]):
+    return EmailTemplateService(repo)

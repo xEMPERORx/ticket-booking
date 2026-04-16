@@ -13,7 +13,7 @@ router = APIRouter(tags=["Screens"])
 async def add_screen(
     screen: ScreenCreate,
     screen_service: Annotated[ScreenService, Depends(get_screen_service)],
-    current_user: Annotated[User, Depends(TheaterAccessChecker(ScreenCreate))]
+    current_user: Annotated[User, Depends(TheaterAccessChecker())]
 ):
 
     return await screen_service.create_screen(screen,current_user)

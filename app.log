@@ -7624,3 +7624,541 @@ WHERE roles_1.id IN (?, ?)
 2026-04-13 10:44:33,329 - INFO - Response: GET /api/v1/role/ returned 200
 2026-04-13 10:44:33,329 - INFO - ROLLBACK
 2026-04-13 10:44:33,330 - INFO - HTTP Request: GET http://test/api/v1/role/?skip=0&limit=10 "HTTP/1.1 200 OK"
+2026-04-13 11:31:37,504 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:37,504 - INFO - Request: POST /api/v1/auth/register from 127.0.0.1
+2026-04-13 11:31:37,519 - INFO - RUNNING: get_password_hash | Args: () | Kwargs: {}
+2026-04-13 11:31:37,732 - INFO - STATUS: SUCCESS | CODE: 200 | FUNC: get_password_hash | TIME: 0.213s
+2026-04-13 11:31:37,896 - INFO - Email sent successfully to test@example.com
+2026-04-13 11:31:37,896 - INFO - Response: POST /api/v1/auth/register returned 201
+2026-04-13 11:31:37,898 - INFO - HTTP Request: POST http://test/api/v1/auth/register "HTTP/1.1 201 Created"
+2026-04-13 11:31:38,071 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:38,071 - INFO - Request: POST /api/v1/auth/register from 127.0.0.1
+2026-04-13 11:31:38,074 - INFO - Response: POST /api/v1/auth/register returned 422
+2026-04-13 11:31:38,075 - INFO - HTTP Request: POST http://test/api/v1/auth/register "HTTP/1.1 422 Unprocessable Entity"
+2026-04-13 11:31:38,245 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:38,246 - INFO - Request: POST /api/v1/auth/register from 127.0.0.1
+2026-04-13 11:31:38,251 - INFO - RUNNING: get_password_hash | Args: () | Kwargs: {}
+2026-04-13 11:31:38,463 - INFO - STATUS: SUCCESS | CODE: 200 | FUNC: get_password_hash | TIME: 0.212s
+2026-04-13 11:31:38,471 - INFO - Email sent successfully to test@example.com
+2026-04-13 11:31:38,471 - INFO - Response: POST /api/v1/auth/register returned 201
+2026-04-13 11:31:38,472 - INFO - HTTP Request: POST http://test/api/v1/auth/register "HTTP/1.1 201 Created"
+2026-04-13 11:31:38,473 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:38,473 - INFO - Request: POST /api/v1/auth/login from 127.0.0.1
+2026-04-13 11:31:38,484 - INFO - RUNNING: verify_password | Args: ('$2b$12$53MoITP3yKmCwn81vqQwgOv1Ox0ljYOMhWx3znUIvARzeHQcuxHwO',) | Kwargs: {}
+2026-04-13 11:31:38,698 - INFO - STATUS: SUCCESS | CODE: 200 | FUNC: verify_password | TIME: 0.213s
+2026-04-13 11:31:38,699 - WARNING - Error at POST /api/v1/auth/login | User not Verified: User Not Verified
+2026-04-13 11:31:38,699 - INFO - Response: POST /api/v1/auth/login returned 403
+2026-04-13 11:31:38,700 - INFO - HTTP Request: POST http://test/api/v1/auth/login "HTTP/1.1 403 Forbidden"
+2026-04-13 11:31:38,968 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:38,969 - INFO - Request: GET /api/v1/auth/user from 127.0.0.1
+2026-04-13 11:31:38,970 - INFO - Response: GET /api/v1/auth/user returned 200
+2026-04-13 11:31:38,970 - INFO - HTTP Request: GET http://test/api/v1/auth/user "HTTP/1.1 200 OK"
+2026-04-13 11:31:39,141 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:39,142 - INFO - Request: GET /api/v1/auth/user from 127.0.0.1
+2026-04-13 11:31:39,142 - INFO - Response: GET /api/v1/auth/user returned 401
+2026-04-13 11:31:39,143 - INFO - HTTP Request: GET http://test/api/v1/auth/user "HTTP/1.1 401 Unauthorized"
+2026-04-13 11:31:39,313 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:39,314 - INFO - Request: GET /api/v1/auth/user from 127.0.0.1
+2026-04-13 11:31:39,314 - INFO - RUNNING: get_current_user | Args: () | Kwargs: {'token': 'this-is-not-a-real-token', 'db': <sqlalchemy.ext.asyncio.session.AsyncSession object at 0x7be1d4976290>}
+2026-04-13 11:31:39,314 - INFO - STATUS: SUCCESS | CODE: 200 | FUNC: get_current_user | TIME: 0.0s
+2026-04-13 11:31:39,314 - INFO - RUNNING: verify_token | Args: () | Kwargs: {}
+2026-04-13 11:31:39,314 - INFO - STATUS: SUCCESS | CODE: 200 | FUNC: verify_token | TIME: 0.0s
+2026-04-13 11:31:39,315 - WARNING - Error at GET /api/v1/auth/user | invalid_token: Invalid or expired authentication token
+2026-04-13 11:31:39,315 - INFO - Response: GET /api/v1/auth/user returned 401
+2026-04-13 11:31:39,316 - INFO - HTTP Request: GET http://test/api/v1/auth/user "HTTP/1.1 401 Unauthorized"
+2026-04-13 11:31:39,489 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:39,489 - INFO - Request: POST /api/v1/auth/register from 127.0.0.1
+2026-04-13 11:31:39,493 - INFO - BEGIN (implicit)
+2026-04-13 11:31:39,494 - INFO - SELECT EXISTS (SELECT * 
+FROM users 
+WHERE users.username = ?) AS anon_1
+2026-04-13 11:31:39,494 - INFO - [generated in 0.00024s] ('wrongpasstest',)
+2026-04-13 11:31:39,496 - INFO - SELECT EXISTS (SELECT * 
+FROM users 
+WHERE users.email = ?) AS anon_1
+2026-04-13 11:31:39,496 - INFO - [generated in 0.00023s] ('wrongpass@example.com',)
+2026-04-13 11:31:39,496 - INFO - RUNNING: get_password_hash | Args: () | Kwargs: {}
+2026-04-13 11:31:39,714 - INFO - STATUS: SUCCESS | CODE: 200 | FUNC: get_password_hash | TIME: 0.218s
+2026-04-13 11:31:39,715 - INFO - INSERT INTO users (id, username, email, password, is_verified) VALUES (?, ?, ?, ?, ?)
+2026-04-13 11:31:39,716 - INFO - [generated in 0.00029s] ('10b5a03fca7148a6b6c299fe27ac0e4e', 'wrongpasstest', 'wrongpass@example.com', '$2b$12$eziFscsn.7aLELNdOvsqeuDuUAZvCjhldIl0jX1zeJXCMk.lzR4me', 0)
+2026-04-13 11:31:39,717 - INFO - COMMIT
+2026-04-13 11:31:39,721 - INFO - BEGIN (implicit)
+2026-04-13 11:31:39,722 - INFO - SELECT users.id, users.username, users.email, users.password, users.is_verified 
+FROM users 
+WHERE users.id = ?
+2026-04-13 11:31:39,722 - INFO - [generated in 0.00024s] ('10b5a03fca7148a6b6c299fe27ac0e4e',)
+2026-04-13 11:31:39,724 - INFO - Email sent successfully to wrongpass@example.com
+2026-04-13 11:31:39,725 - INFO - Response: POST /api/v1/auth/register returned 201
+2026-04-13 11:31:39,725 - INFO - ROLLBACK
+2026-04-13 11:31:39,726 - INFO - HTTP Request: POST http://test/api/v1/auth/register "HTTP/1.1 201 Created"
+2026-04-13 11:31:39,727 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:39,727 - INFO - Request: POST /api/v1/auth/login from 127.0.0.1
+2026-04-13 11:31:39,730 - INFO - BEGIN (implicit)
+2026-04-13 11:31:39,731 - INFO - SELECT users.id, users.username, users.email, users.password, users.is_verified 
+FROM users 
+WHERE users.username = ?
+2026-04-13 11:31:39,731 - INFO - [generated in 0.00023s] ('wrongpasstest',)
+2026-04-13 11:31:39,732 - INFO - RUNNING: verify_password | Args: ('$2b$12$eziFscsn.7aLELNdOvsqeuDuUAZvCjhldIl0jX1zeJXCMk.lzR4me',) | Kwargs: {}
+2026-04-13 11:31:39,945 - INFO - STATUS: SUCCESS | CODE: 200 | FUNC: verify_password | TIME: 0.213s
+2026-04-13 11:31:39,946 - INFO - ROLLBACK
+2026-04-13 11:31:39,946 - WARNING - Error at POST /api/v1/auth/login | User Unauthenticated: Invalid username or password
+2026-04-13 11:31:39,946 - INFO - Response: POST /api/v1/auth/login returned 401
+2026-04-13 11:31:39,947 - INFO - HTTP Request: POST http://test/api/v1/auth/login "HTTP/1.1 401 Unauthorized"
+2026-04-13 11:31:40,133 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,133 - INFO - Request: POST /api/v1/movies/ from 127.0.0.1
+2026-04-13 11:31:40,136 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,137 - INFO - INSERT INTO movies (title, duration_mins, language, genre, rating) VALUES (?, ?, ?, ?, ?)
+2026-04-13 11:31:40,137 - INFO - [generated in 0.00023s] ('Inception', 148, 'English', 'Sci-Fi', 'PG-13')
+2026-04-13 11:31:40,139 - INFO - COMMIT
+2026-04-13 11:31:40,146 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,148 - INFO - SELECT movies.id, movies.title, movies.duration_mins, movies.language, movies.genre, movies.rating 
+FROM movies 
+WHERE movies.id = ?
+2026-04-13 11:31:40,148 - INFO - [generated in 0.00022s] (1,)
+2026-04-13 11:31:40,151 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.002s]
+2026-04-13 11:31:40,151 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 1 times in a row, putting on 1 second timeout
+2026-04-13 11:31:40,152 - WARNING - Retrying request after failure (attempt 0 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,153 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,153 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 2 times in a row, putting on 2 second timeout
+2026-04-13 11:31:40,153 - WARNING - Retrying request after failure (attempt 1 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,154 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,154 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 3 times in a row, putting on 4 second timeout
+2026-04-13 11:31:40,154 - WARNING - Retrying request after failure (attempt 2 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,155 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,155 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 4 times in a row, putting on 8 second timeout
+2026-04-13 11:31:40,155 - WARNING - Retrying request after failure (attempt 3 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,156 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,156 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 5 times in a row, putting on 16 second timeout
+2026-04-13 11:31:40,157 - WARNING - Retrying request after failure (attempt 4 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,157 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,158 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 6 times in a row, putting on 30 second timeout
+2026-04-13 11:31:40,158 - WARNING - Retrying request after failure (attempt 5 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,159 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,159 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 7 times in a row, putting on 30 second timeout
+2026-04-13 11:31:40,159 - WARNING - Retrying request after failure (attempt 6 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,160 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,160 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 8 times in a row, putting on 30 second timeout
+2026-04-13 11:31:40,160 - WARNING - Retrying request after failure (attempt 7 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,161 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,161 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 9 times in a row, putting on 30 second timeout
+2026-04-13 11:31:40,161 - WARNING - Retrying request after failure (attempt 8 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,162 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,162 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 10 times in a row, putting on 30 second timeout
+2026-04-13 11:31:40,162 - WARNING - Retrying request after failure (attempt 9 of 10)
+Traceback (most recent call last):
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_async_transport.py", line 270, in perform_request
+    resp = await node.perform_request(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ansh/Desktop/Project/ticket_booking/.venv/lib/python3.11/site-packages/elastic_transport/_node/_http_aiohttp.py", line 230, in perform_request
+    raise err from None
+elastic_transport.ConnectionError: Connection error caused by: ClientConnectorDNSError(Cannot connect to host elasticsearch:9200 ssl:default [Temporary failure in name resolution])
+2026-04-13 11:31:40,163 - INFO - PUT http://elasticsearch:9200/search_index/_doc/movie_1?refresh=true [status:N/A duration:0.001s]
+2026-04-13 11:31:40,163 - WARNING - Node <AiohttpHttpNode(http://elasticsearch:9200)> has failed for 11 times in a row, putting on 30 second timeout
+2026-04-13 11:31:40,164 - INFO - Response: POST /api/v1/movies/ returned 201
+2026-04-13 11:31:40,164 - INFO - ROLLBACK
+2026-04-13 11:31:40,165 - INFO - HTTP Request: POST http://test/api/v1/movies/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:40,166 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,166 - INFO - Request: GET /api/v1/movies/1 from 127.0.0.1
+2026-04-13 11:31:40,168 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,168 - INFO - SELECT movies.id, movies.title, movies.duration_mins, movies.language, movies.genre, movies.rating 
+FROM movies 
+WHERE movies.id = ?
+2026-04-13 11:31:40,168 - INFO - [generated in 0.00021s] (1,)
+2026-04-13 11:31:40,170 - INFO - Response: GET /api/v1/movies/1 returned 200
+2026-04-13 11:31:40,170 - INFO - ROLLBACK
+2026-04-13 11:31:40,171 - INFO - HTTP Request: GET http://test/api/v1/movies/1 "HTTP/1.1 200 OK"
+2026-04-13 11:31:40,171 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,172 - INFO - Request: GET /api/v1/movies/ from 127.0.0.1
+2026-04-13 11:31:40,173 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,174 - INFO - SELECT movies.id, movies.title, movies.duration_mins, movies.language, movies.genre, movies.rating 
+FROM movies
+ LIMIT ? OFFSET ?
+2026-04-13 11:31:40,174 - INFO - [generated in 0.00020s] (10, 0)
+2026-04-13 11:31:40,175 - INFO - Response: GET /api/v1/movies/ returned 200
+2026-04-13 11:31:40,176 - INFO - ROLLBACK
+2026-04-13 11:31:40,176 - INFO - HTTP Request: GET http://test/api/v1/movies/?skip=0&limit=10 "HTTP/1.1 200 OK"
+2026-04-13 11:31:40,357 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,357 - INFO - Request: POST /api/v1/theaters/ from 127.0.0.1
+2026-04-13 11:31:40,361 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,362 - INFO - INSERT INTO theaters (name, city, address) VALUES (?, ?, ?)
+2026-04-13 11:31:40,362 - INFO - [generated in 0.00022s] ('PVR', 'Ahmedabad', 'Main Road')
+2026-04-13 11:31:40,363 - INFO - COMMIT
+2026-04-13 11:31:40,365 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,366 - INFO - SELECT theaters.id, theaters.name, theaters.city, theaters.address 
+FROM theaters 
+WHERE theaters.id = ?
+2026-04-13 11:31:40,367 - INFO - [generated in 0.00021s] (1,)
+2026-04-13 11:31:40,368 - INFO - Response: POST /api/v1/theaters/ returned 201
+2026-04-13 11:31:40,368 - INFO - ROLLBACK
+2026-04-13 11:31:40,369 - INFO - HTTP Request: POST http://test/api/v1/theaters/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:40,370 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,370 - INFO - Request: GET /api/v1/theaters/ from 127.0.0.1
+2026-04-13 11:31:40,372 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,373 - INFO - SELECT theaters.id, theaters.name, theaters.city, theaters.address 
+FROM theaters 
+WHERE lower(theaters.city) LIKE lower(?)
+2026-04-13 11:31:40,373 - INFO - [generated in 0.00022s] ('Ahmedabad',)
+2026-04-13 11:31:40,374 - INFO - Response: GET /api/v1/theaters/ returned 200
+2026-04-13 11:31:40,374 - INFO - ROLLBACK
+2026-04-13 11:31:40,375 - INFO - HTTP Request: GET http://test/api/v1/theaters/?city=Ahmedabad "HTTP/1.1 200 OK"
+2026-04-13 11:31:40,376 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,376 - INFO - Request: PATCH /api/v1/theaters/1 from 127.0.0.1
+2026-04-13 11:31:40,379 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,380 - INFO - SELECT theaters.id, theaters.name, theaters.city, theaters.address 
+FROM theaters 
+WHERE theaters.id = ?
+2026-04-13 11:31:40,380 - INFO - [generated in 0.00020s] (1,)
+2026-04-13 11:31:40,382 - INFO - UPDATE theaters SET name=? WHERE theaters.id = ?
+2026-04-13 11:31:40,382 - INFO - [generated in 0.00021s] ('PVR Central', 1)
+2026-04-13 11:31:40,382 - INFO - COMMIT
+2026-04-13 11:31:40,385 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,386 - INFO - SELECT theaters.id, theaters.name, theaters.city, theaters.address 
+FROM theaters 
+WHERE theaters.id = ?
+2026-04-13 11:31:40,386 - INFO - [cached since 0.01953s ago] (1,)
+2026-04-13 11:31:40,387 - INFO - Response: PATCH /api/v1/theaters/1 returned 200
+2026-04-13 11:31:40,387 - INFO - ROLLBACK
+2026-04-13 11:31:40,388 - INFO - HTTP Request: PATCH http://test/api/v1/theaters/1 "HTTP/1.1 200 OK"
+2026-04-13 11:31:40,563 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,564 - INFO - Request: POST /api/v1/theaters/ from 127.0.0.1
+2026-04-13 11:31:40,567 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,567 - INFO - INSERT INTO theaters (name, city, address) VALUES (?, ?, ?)
+2026-04-13 11:31:40,567 - INFO - [cached since 0.2057s ago] ('PVR', 'Ahmedabad', 'Main Road')
+2026-04-13 11:31:40,568 - INFO - COMMIT
+2026-04-13 11:31:40,571 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,571 - INFO - SELECT theaters.id, theaters.name, theaters.city, theaters.address 
+FROM theaters 
+WHERE theaters.id = ?
+2026-04-13 11:31:40,572 - INFO - [cached since 0.2052s ago] (1,)
+2026-04-13 11:31:40,573 - INFO - Response: POST /api/v1/theaters/ returned 201
+2026-04-13 11:31:40,573 - INFO - ROLLBACK
+2026-04-13 11:31:40,574 - INFO - HTTP Request: POST http://test/api/v1/theaters/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:40,575 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,575 - INFO - Request: POST /api/v1/screens/ from 127.0.0.1
+2026-04-13 11:31:40,578 - INFO - Response: POST /api/v1/screens/ returned 401
+2026-04-13 11:31:40,578 - INFO - HTTP Request: POST http://test/api/v1/screens/ "HTTP/1.1 401 Unauthorized"
+2026-04-13 11:31:40,757 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,758 - INFO - Request: POST /api/v1/theaters/ from 127.0.0.1
+2026-04-13 11:31:40,760 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,761 - INFO - INSERT INTO theaters (name, city, address) VALUES (?, ?, ?)
+2026-04-13 11:31:40,761 - INFO - [cached since 0.3995s ago] ('PVR', 'Ahmedabad', 'Main Road')
+2026-04-13 11:31:40,762 - INFO - COMMIT
+2026-04-13 11:31:40,765 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,765 - INFO - SELECT theaters.id, theaters.name, theaters.city, theaters.address 
+FROM theaters 
+WHERE theaters.id = ?
+2026-04-13 11:31:40,765 - INFO - [cached since 0.399s ago] (1,)
+2026-04-13 11:31:40,767 - INFO - Response: POST /api/v1/theaters/ returned 201
+2026-04-13 11:31:40,767 - INFO - ROLLBACK
+2026-04-13 11:31:40,768 - INFO - HTTP Request: POST http://test/api/v1/theaters/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:40,768 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,769 - INFO - Request: POST /api/v1/screens/ from 127.0.0.1
+2026-04-13 11:31:40,771 - INFO - Response: POST /api/v1/screens/ returned 401
+2026-04-13 11:31:40,772 - INFO - HTTP Request: POST http://test/api/v1/screens/ "HTTP/1.1 401 Unauthorized"
+2026-04-13 11:31:40,961 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,961 - INFO - Request: POST /api/v1/permission/ from 127.0.0.1
+2026-04-13 11:31:40,965 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,966 - INFO - SELECT permissions.id, permissions.name 
+FROM permissions 
+WHERE permissions.name = ?
+2026-04-13 11:31:40,966 - INFO - [generated in 0.00022s] ('permission:create',)
+2026-04-13 11:31:40,968 - INFO - INSERT INTO permissions (name) VALUES (?)
+2026-04-13 11:31:40,968 - INFO - [generated in 0.00021s] ('permission:create',)
+2026-04-13 11:31:40,969 - INFO - COMMIT
+2026-04-13 11:31:40,972 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,973 - INFO - SELECT permissions.id, permissions.name 
+FROM permissions 
+WHERE permissions.id = ?
+2026-04-13 11:31:40,973 - INFO - [generated in 0.00021s] (1,)
+2026-04-13 11:31:40,974 - INFO - Response: POST /api/v1/permission/ returned 201
+2026-04-13 11:31:40,975 - INFO - ROLLBACK
+2026-04-13 11:31:40,976 - INFO - HTTP Request: POST http://test/api/v1/permission/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:40,976 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:40,976 - INFO - Request: GET /api/v1/permission/1 from 127.0.0.1
+2026-04-13 11:31:40,979 - INFO - BEGIN (implicit)
+2026-04-13 11:31:40,980 - INFO - SELECT permissions.id, permissions.name 
+FROM permissions 
+WHERE permissions.id = ?
+2026-04-13 11:31:40,980 - INFO - [generated in 0.00020s] (1,)
+2026-04-13 11:31:40,981 - INFO - Response: GET /api/v1/permission/1 returned 200
+2026-04-13 11:31:40,981 - INFO - ROLLBACK
+2026-04-13 11:31:40,982 - INFO - HTTP Request: GET http://test/api/v1/permission/1 "HTTP/1.1 200 OK"
+2026-04-13 11:31:41,153 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:41,153 - INFO - Request: POST /api/v1/permission/ from 127.0.0.1
+2026-04-13 11:31:41,157 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,157 - INFO - SELECT permissions.id, permissions.name 
+FROM permissions 
+WHERE permissions.name = ?
+2026-04-13 11:31:41,157 - INFO - [cached since 0.1911s ago] ('permission:read',)
+2026-04-13 11:31:41,158 - INFO - INSERT INTO permissions (name) VALUES (?)
+2026-04-13 11:31:41,158 - INFO - [cached since 0.1906s ago] ('permission:read',)
+2026-04-13 11:31:41,159 - INFO - COMMIT
+2026-04-13 11:31:41,162 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,163 - INFO - SELECT permissions.id, permissions.name 
+FROM permissions 
+WHERE permissions.id = ?
+2026-04-13 11:31:41,163 - INFO - [cached since 0.1897s ago] (1,)
+2026-04-13 11:31:41,164 - INFO - Response: POST /api/v1/permission/ returned 201
+2026-04-13 11:31:41,164 - INFO - ROLLBACK
+2026-04-13 11:31:41,165 - INFO - HTTP Request: POST http://test/api/v1/permission/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:41,165 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:41,166 - INFO - Request: POST /api/v1/permission/ from 127.0.0.1
+2026-04-13 11:31:41,168 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,169 - INFO - SELECT permissions.id, permissions.name 
+FROM permissions 
+WHERE permissions.name = ?
+2026-04-13 11:31:41,169 - INFO - [cached since 0.203s ago] ('permission:update',)
+2026-04-13 11:31:41,170 - INFO - INSERT INTO permissions (name) VALUES (?)
+2026-04-13 11:31:41,170 - INFO - [cached since 0.2021s ago] ('permission:update',)
+2026-04-13 11:31:41,171 - INFO - COMMIT
+2026-04-13 11:31:41,173 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,174 - INFO - SELECT permissions.id, permissions.name 
+FROM permissions 
+WHERE permissions.id = ?
+2026-04-13 11:31:41,174 - INFO - [cached since 0.2009s ago] (2,)
+2026-04-13 11:31:41,175 - INFO - Response: POST /api/v1/permission/ returned 201
+2026-04-13 11:31:41,175 - INFO - ROLLBACK
+2026-04-13 11:31:41,176 - INFO - HTTP Request: POST http://test/api/v1/permission/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:41,176 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:41,177 - INFO - Request: GET /api/v1/permission/ from 127.0.0.1
+2026-04-13 11:31:41,179 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,180 - INFO - SELECT permissions.id, permissions.name 
+FROM permissions
+ LIMIT ? OFFSET ?
+2026-04-13 11:31:41,180 - INFO - [generated in 0.00022s] (10, 0)
+2026-04-13 11:31:41,181 - INFO - Response: GET /api/v1/permission/ returned 200
+2026-04-13 11:31:41,181 - INFO - ROLLBACK
+2026-04-13 11:31:41,182 - INFO - HTTP Request: GET http://test/api/v1/permission/?skip=0&limit=10 "HTTP/1.1 200 OK"
+2026-04-13 11:31:41,356 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:41,356 - INFO - Request: POST /api/v1/role/ from 127.0.0.1
+2026-04-13 11:31:41,360 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,361 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.name = ?
+2026-04-13 11:31:41,361 - INFO - [generated in 0.00023s] ('manager',)
+2026-04-13 11:31:41,363 - INFO - INSERT INTO roles (name) VALUES (?)
+2026-04-13 11:31:41,363 - INFO - [generated in 0.00022s] ('manager',)
+2026-04-13 11:31:41,364 - INFO - COMMIT
+2026-04-13 11:31:41,367 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,368 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.id = ?
+2026-04-13 11:31:41,368 - INFO - [generated in 0.00030s] (1,)
+2026-04-13 11:31:41,371 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.id = ?
+2026-04-13 11:31:41,372 - INFO - [generated in 0.00029s] (1,)
+2026-04-13 11:31:41,376 - INFO - SELECT roles_1.id AS roles_1_id, permissions.id AS permissions_id, permissions.name AS permissions_name 
+FROM roles AS roles_1 JOIN role_permissions AS role_permissions_1 ON roles_1.id = role_permissions_1.role_id JOIN permissions ON permissions.id = role_permissions_1.permission_id 
+WHERE roles_1.id IN (?)
+2026-04-13 11:31:41,376 - INFO - [generated in 0.00037s] (1,)
+2026-04-13 11:31:41,377 - INFO - Response: POST /api/v1/role/ returned 201
+2026-04-13 11:31:41,378 - INFO - ROLLBACK
+2026-04-13 11:31:41,379 - INFO - HTTP Request: POST http://test/api/v1/role/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:41,379 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:41,380 - INFO - Request: GET /api/v1/role/1 from 127.0.0.1
+2026-04-13 11:31:41,383 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,384 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.id = ?
+2026-04-13 11:31:41,384 - INFO - [cached since 0.01254s ago] (1,)
+2026-04-13 11:31:41,385 - INFO - SELECT roles_1.id AS roles_1_id, permissions.id AS permissions_id, permissions.name AS permissions_name 
+FROM roles AS roles_1 JOIN role_permissions AS role_permissions_1 ON roles_1.id = role_permissions_1.role_id JOIN permissions ON permissions.id = role_permissions_1.permission_id 
+WHERE roles_1.id IN (?)
+2026-04-13 11:31:41,386 - INFO - [cached since 0.01007s ago] (1,)
+2026-04-13 11:31:41,387 - INFO - Response: GET /api/v1/role/1 returned 200
+2026-04-13 11:31:41,388 - INFO - ROLLBACK
+2026-04-13 11:31:41,389 - INFO - HTTP Request: GET http://test/api/v1/role/1 "HTTP/1.1 200 OK"
+2026-04-13 11:31:41,580 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:41,580 - INFO - Request: POST /api/v1/role/ from 127.0.0.1
+2026-04-13 11:31:41,584 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,584 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.name = ?
+2026-04-13 11:31:41,584 - INFO - [cached since 0.2234s ago] ('operator',)
+2026-04-13 11:31:41,586 - INFO - INSERT INTO roles (name) VALUES (?)
+2026-04-13 11:31:41,586 - INFO - [cached since 0.2229s ago] ('operator',)
+2026-04-13 11:31:41,586 - INFO - COMMIT
+2026-04-13 11:31:41,589 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,590 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.id = ?
+2026-04-13 11:31:41,590 - INFO - [cached since 0.2217s ago] (1,)
+2026-04-13 11:31:41,591 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.id = ?
+2026-04-13 11:31:41,591 - INFO - [cached since 0.2199s ago] (1,)
+2026-04-13 11:31:41,592 - INFO - SELECT roles_1.id AS roles_1_id, permissions.id AS permissions_id, permissions.name AS permissions_name 
+FROM roles AS roles_1 JOIN role_permissions AS role_permissions_1 ON roles_1.id = role_permissions_1.role_id JOIN permissions ON permissions.id = role_permissions_1.permission_id 
+WHERE roles_1.id IN (?)
+2026-04-13 11:31:41,592 - INFO - [cached since 0.217s ago] (1,)
+2026-04-13 11:31:41,593 - INFO - Response: POST /api/v1/role/ returned 201
+2026-04-13 11:31:41,594 - INFO - ROLLBACK
+2026-04-13 11:31:41,595 - INFO - HTTP Request: POST http://test/api/v1/role/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:41,595 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:41,596 - INFO - Request: POST /api/v1/auth/register from 127.0.0.1
+2026-04-13 11:31:41,599 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,599 - INFO - SELECT EXISTS (SELECT * 
+FROM users 
+WHERE users.username = ?) AS anon_1
+2026-04-13 11:31:41,599 - INFO - [cached since 2.105s ago] ('rbac-user',)
+2026-04-13 11:31:41,600 - INFO - SELECT EXISTS (SELECT * 
+FROM users 
+WHERE users.email = ?) AS anon_1
+2026-04-13 11:31:41,600 - INFO - [cached since 2.105s ago] ('rbac@example.com',)
+2026-04-13 11:31:41,601 - INFO - RUNNING: get_password_hash | Args: () | Kwargs: {}
+2026-04-13 11:31:41,814 - INFO - STATUS: SUCCESS | CODE: 200 | FUNC: get_password_hash | TIME: 0.213s
+2026-04-13 11:31:41,815 - INFO - INSERT INTO users (id, username, email, password, is_verified) VALUES (?, ?, ?, ?, ?)
+2026-04-13 11:31:41,815 - INFO - [cached since 2.1s ago] ('616a2ef7d7d3451184b08c2bd2ce09a2', 'rbac-user', 'rbac@example.com', '$2b$12$iMjqCb66WjeZh.A1hgm32u4oQ05FL0DTFfj0X1vGogIeGU.pI.i4W', 0)
+2026-04-13 11:31:41,816 - INFO - COMMIT
+2026-04-13 11:31:41,820 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,820 - INFO - SELECT users.id, users.username, users.email, users.password, users.is_verified 
+FROM users 
+WHERE users.id = ?
+2026-04-13 11:31:41,820 - INFO - [cached since 2.099s ago] ('616a2ef7d7d3451184b08c2bd2ce09a2',)
+2026-04-13 11:31:41,823 - INFO - Email sent successfully to rbac@example.com
+2026-04-13 11:31:41,823 - INFO - Response: POST /api/v1/auth/register returned 201
+2026-04-13 11:31:41,823 - INFO - ROLLBACK
+2026-04-13 11:31:41,824 - INFO - HTTP Request: POST http://test/api/v1/auth/register "HTTP/1.1 201 Created"
+2026-04-13 11:31:41,825 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:41,825 - INFO - Request: POST /api/v1/auth/login from 127.0.0.1
+2026-04-13 11:31:41,834 - INFO - BEGIN (implicit)
+2026-04-13 11:31:41,834 - INFO - SELECT users.id, users.username, users.email, users.password, users.is_verified 
+FROM users 
+WHERE users.username = ?
+2026-04-13 11:31:41,834 - INFO - [cached since 2.104s ago] ('rbac-user',)
+2026-04-13 11:31:41,835 - INFO - RUNNING: verify_password | Args: ('$2b$12$iMjqCb66WjeZh.A1hgm32u4oQ05FL0DTFfj0X1vGogIeGU.pI.i4W',) | Kwargs: {}
+2026-04-13 11:31:42,049 - INFO - STATUS: SUCCESS | CODE: 200 | FUNC: verify_password | TIME: 0.213s
+2026-04-13 11:31:42,049 - INFO - ROLLBACK
+2026-04-13 11:31:42,049 - WARNING - Error at POST /api/v1/auth/login | User not Verified: User Not Verified
+2026-04-13 11:31:42,050 - INFO - Response: POST /api/v1/auth/login returned 403
+2026-04-13 11:31:42,050 - INFO - HTTP Request: POST http://test/api/v1/auth/login "HTTP/1.1 403 Forbidden"
+2026-04-13 11:31:42,231 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:42,231 - INFO - Request: POST /api/v1/role/ from 127.0.0.1
+2026-04-13 11:31:42,235 - INFO - BEGIN (implicit)
+2026-04-13 11:31:42,235 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.name = ?
+2026-04-13 11:31:42,235 - INFO - [cached since 0.8743s ago] ('auditor',)
+2026-04-13 11:31:42,237 - INFO - INSERT INTO roles (name) VALUES (?)
+2026-04-13 11:31:42,237 - INFO - [cached since 0.874s ago] ('auditor',)
+2026-04-13 11:31:42,237 - INFO - COMMIT
+2026-04-13 11:31:42,241 - INFO - BEGIN (implicit)
+2026-04-13 11:31:42,241 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.id = ?
+2026-04-13 11:31:42,241 - INFO - [cached since 0.873s ago] (1,)
+2026-04-13 11:31:42,242 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.id = ?
+2026-04-13 11:31:42,242 - INFO - [cached since 0.8712s ago] (1,)
+2026-04-13 11:31:42,244 - INFO - SELECT roles_1.id AS roles_1_id, permissions.id AS permissions_id, permissions.name AS permissions_name 
+FROM roles AS roles_1 JOIN role_permissions AS role_permissions_1 ON roles_1.id = role_permissions_1.role_id JOIN permissions ON permissions.id = role_permissions_1.permission_id 
+WHERE roles_1.id IN (?)
+2026-04-13 11:31:42,244 - INFO - [cached since 0.8683s ago] (1,)
+2026-04-13 11:31:42,245 - INFO - Response: POST /api/v1/role/ returned 201
+2026-04-13 11:31:42,245 - INFO - ROLLBACK
+2026-04-13 11:31:42,246 - INFO - HTTP Request: POST http://test/api/v1/role/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:42,247 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:42,247 - INFO - Request: POST /api/v1/role/ from 127.0.0.1
+2026-04-13 11:31:42,250 - INFO - BEGIN (implicit)
+2026-04-13 11:31:42,250 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.name = ?
+2026-04-13 11:31:42,250 - INFO - [cached since 0.8894s ago] ('staff',)
+2026-04-13 11:31:42,251 - INFO - INSERT INTO roles (name) VALUES (?)
+2026-04-13 11:31:42,251 - INFO - [cached since 0.8886s ago] ('staff',)
+2026-04-13 11:31:42,252 - INFO - COMMIT
+2026-04-13 11:31:42,255 - INFO - BEGIN (implicit)
+2026-04-13 11:31:42,256 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.id = ?
+2026-04-13 11:31:42,256 - INFO - [cached since 0.8876s ago] (2,)
+2026-04-13 11:31:42,257 - INFO - SELECT roles.id, roles.name 
+FROM roles 
+WHERE roles.id = ?
+2026-04-13 11:31:42,257 - INFO - [cached since 0.8857s ago] (2,)
+2026-04-13 11:31:42,258 - INFO - SELECT roles_1.id AS roles_1_id, permissions.id AS permissions_id, permissions.name AS permissions_name 
+FROM roles AS roles_1 JOIN role_permissions AS role_permissions_1 ON roles_1.id = role_permissions_1.role_id JOIN permissions ON permissions.id = role_permissions_1.permission_id 
+WHERE roles_1.id IN (?)
+2026-04-13 11:31:42,258 - INFO - [cached since 0.8829s ago] (2,)
+2026-04-13 11:31:42,259 - INFO - Response: POST /api/v1/role/ returned 201
+2026-04-13 11:31:42,260 - INFO - ROLLBACK
+2026-04-13 11:31:42,260 - INFO - HTTP Request: POST http://test/api/v1/role/ "HTTP/1.1 201 Created"
+2026-04-13 11:31:42,261 - INFO - Request: In RateLIMITING from 127.0.0.1
+2026-04-13 11:31:42,261 - INFO - Request: GET /api/v1/role/ from 127.0.0.1
+2026-04-13 11:31:42,264 - INFO - BEGIN (implicit)
+2026-04-13 11:31:42,264 - INFO - SELECT roles.id, roles.name 
+FROM roles
+ LIMIT ? OFFSET ?
+2026-04-13 11:31:42,265 - INFO - [generated in 0.00021s] (10, 0)
+2026-04-13 11:31:42,266 - INFO - SELECT roles_1.id AS roles_1_id, permissions.id AS permissions_id, permissions.name AS permissions_name 
+FROM roles AS roles_1 JOIN role_permissions AS role_permissions_1 ON roles_1.id = role_permissions_1.role_id JOIN permissions ON permissions.id = role_permissions_1.permission_id 
+WHERE roles_1.id IN (?, ?)
+2026-04-13 11:31:42,266 - INFO - [cached since 0.8906s ago] (1, 2)
+2026-04-13 11:31:42,267 - INFO - Response: GET /api/v1/role/ returned 200
+2026-04-13 11:31:42,268 - INFO - ROLLBACK
+2026-04-13 11:31:42,268 - INFO - HTTP Request: GET http://test/api/v1/role/?skip=0&limit=10 "HTTP/1.1 200 OK"

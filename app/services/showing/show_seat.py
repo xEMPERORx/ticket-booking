@@ -29,19 +29,6 @@ class ShowSeatService:
             await self.redis.json().set(map_key, "$", rebuild_map)
             return rebuild_map
 
-        updates_made = False
-        for seat_no, data in seat_data.items():
-            if data["status"] == "locked":
-                lock_exists = await self.redis.exists(f"seat_lock:{show_id}:{data['id']}")
-
-                if not lock_exists:
-                    seat_data[seat_no]["status"] = "available"
-                    updates_made = True
-
-
-        if updates_made:
-            await self.redis.json().set(map_key, "$", seat_data)
-
         return seat_data
 
 

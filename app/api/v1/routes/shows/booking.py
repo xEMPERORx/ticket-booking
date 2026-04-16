@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Header, Query,status
 from typing import Annotated
 from app.models.db_model import User
-from app.schema.showing import BookingCreate, BookingOut
+from app.schema.showing import BookingCreate, BookingOut, LockingData
 from app.core.dependency_factory import get_booking_service, get_seat_lock_service
 from app.services.showing.booking import BookingService
 from app.services.auth.auth import get_current_user
@@ -12,15 +12,14 @@ router = APIRouter(tags=["book"])
 
 @router.post("/lock/{show_id}", status_code=status.HTTP_200_OK)
 async def lock_seat_endpoint(
-    show_id: int,
+    lockdata:LockingData,
     service: Annotated[SeatLockService, Depends(get_seat_lock_service)],
     current_user: Annotated[User, Depends(get_current_user)],
-    seat_number:list[str]
 ):
     """Triggers the 10-minute Redis lock for a specific seat"""
     return await service.lock_seat(
-        show_id=show_id,
-        seat_number=seat_number,
+        show_id=lockdata.show_id,
+        seat_numbers=lockdata.seat_numbers,
         user_id= str(current_user.id)
     )
 
