@@ -1,65 +1,56 @@
 import redis.asyncio as redis
 from fastapi import HTTPException
 
+LUA_LOCK_SEATS = """
+local map_key = KEYS[1]
+local user_id = ARGV[1]
+local lock_timeout = ARGV[2]
+local show_id = map_key:match(":(%d+)$")
+local seat_info = {}
+
+for i = 3, #ARGV do
+    local s_num = ARGV[i]
+    local seat_data = redis.call("JSON.GET", map_key, "$." .. s_num)
+
+    if not seat_data or seat_data == "[]" then
+        return redis.error_reply("Seat " .. s_num .. " not found")
+    end
+
+    local decoded = cjson.decode(seat_data)[1]
+    if decoded.status == "booked" or decoded.status == "locked" then
+        return redis.error_reply("Seat " .. s_num .. " is unavailable")
+    end
+
+    table.insert(seat_info, {num = s_num, id = decoded.id})
+end
+
+for _, seat in ipairs(seat_info) do
+    local lock_key = "seat_lock:" .. show_id .. ":" .. seat.id
+    redis.call("SET", lock_key, user_id, "EX", lock_timeout, "NX")
+    redis.call("JSON.SET", map_key, "$." .. seat.num .. ".status", '"locked"')
+end
+
+return "OK"
+"""
+
+
 class SeatLockService:
     def __init__(self, redis_client: redis.Redis):
         self.redis = redis_client
 
-    async def lock_seat(self, show_id: int, seat_number: list[str], user_id: str):
+    async def lock_seat(self, show_id: int, seat_numbers: list[str], user_id: str):
         map_key = f"seat_map:{show_id}"
-        async with self.redis.pipeline() as pipe:
-            for s in seat_number:
-                # Explicitly fetch only the fields we need
-                pipe.json().get(map_key, f"$.{s}.status", f"$.{s}.id")
-            raw_results = await pipe.execute()
-        lock_keys = []
+
+        script = self.redis.register_script(LUA_LOCK_SEATS)
+
         try:
-            for s_num, result in zip(seat_number, raw_results):
 
-                status_list = result.get(f"$.{s_num}.status")
-                id_list = result.get(f"$.{s_num}.id")
+            result = await script(keys=[map_key], args=[user_id, 30, *seat_numbers])
 
-                if not status_list or not id_list:
-                    raise HTTPException(404, f"Seat {s_num} not found")
+            if isinstance(result, dict) and "err" in result:
+                raise HTTPException(409, result["err"])
 
-                if status_list[0] == "booked":
-                    raise HTTPException(409, f"Seat {s_num} is already booked")
-
-                lock_keys.append(f"seat_lock:{show_id}:{id_list[0]}")
-
-
-            async with self.redis.pipeline(transaction=True) as pipe:
-                for l_key in lock_keys:
-                    pipe.set(l_key, user_id, ex=30, nx=True)
-                lock_results = await pipe.execute()
-
-
-            if not all(lock_results):
-                successful_locks = [lock_keys[i] for i, res in enumerate(lock_results) if res]
-                if successful_locks:
-                    await self.redis.delete(*successful_locks)
-                raise HTTPException(409, "One or more seats are already being held")
-
-
-            async with self.redis.pipeline() as pipe:
-                for s_num in seat_number:
-                    pipe.json().set(map_key, f"$.{s_num}.status", "locked")
-                await pipe.execute()
-
-            return {
-                "status": "success",
-                "data": {
-                    "show_id": show_id,
-                    "expires_in_seconds": 600,
-                    "user_id": user_id
-                },
-                "message": f"Successfully reserved {len(seat_number)} seats for 10 minutes."
-            }
+            return {"status": "success", "message": "Seats locked atomically"}
 
         except Exception as e:
-            if lock_keys:
-                await self.redis.delete(*lock_keys)
-            raise HTTPException(
-                status_code=500,
-                detail={"status": "error", "message": "Failed to update seat status", "error": str(e)}
-            )
+            raise HTTPException(500, str(e))

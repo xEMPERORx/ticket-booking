@@ -57,7 +57,9 @@ services:
     entrypoint: []
     container_name: celery_worker
     env_file: .env
-    command: python -m celery -A app.queue.celery worker --loglevel=info
+    command: python -m celery -A app.queue.celery worker --loglevel=info --pool=threads --concurrency=20
+    environment:
+      - CELERY_CUSTOM_WORKER_POOL=celery_pool_asyncio:TaskPool
     depends_on:
       redis:
         condition: service_healthy

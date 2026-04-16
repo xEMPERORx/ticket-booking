@@ -7,14 +7,16 @@ app = Celery(
     backend=Config.REDIS_URL
 )
 
+app.loader.override_backends['asyncio'] = 'celery_pool_asyncio.pool:TaskPool'
 app.autodiscover_tasks(['app.queue.task'])
 app.config_from_object("app.settings")
 
 app.conf.update(
     beat_dburi=Config.DB_URL,
     beat_schema='celery_schema',
-    worker_pool='prefork',
-    task_track_started=True,
+    worker_concurrency=20,
+    task_acks_late=True,
+    worker_prefetch_multiplier=1,
 )
 
 app.conf.beat_schedule = {
