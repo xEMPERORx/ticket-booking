@@ -78,7 +78,7 @@ flowchart LR
 	User --> Login[/POST /api/v1/auth/login/]
 	User --> Google[/GET /auth/google/]
 
-	Register --> Verify[/GET /api/v1/auth/verify/{token}/]
+	Register --> Verify[/GET /api/v1/auth/verify/:token/]
 	Login --> Tokens[Access token + refresh token]
 	Google --> GoogleCallback[/GET /auth/google/callback/]
 	GoogleCallback --> Tokens
@@ -86,7 +86,7 @@ flowchart LR
 	User --> Refresh[/POST /api/v1/auth/refresh/]
 	User --> Logout[/POST /api/v1/auth/logout/]
 	User --> Reset[/POST /api/v1/auth/reset/password/]
-	Reset --> ResetVerify[/POST /api/v1/auth/reset/password/{token}/verify/]
+	Reset --> ResetVerify[/POST /api/v1/auth/reset/password/:token/verify/]
 ```
 
 Flow details:
