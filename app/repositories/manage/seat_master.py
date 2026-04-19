@@ -1,6 +1,6 @@
 from typing import List
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
@@ -15,6 +15,9 @@ class SeatMasterRepository:
     async def screen_exists(self, screen_id: int) -> bool:
         screen = await self.db.scalar(select(Screen).where(Screen.id == screen_id))
         return screen is not None
+
+    async def get_screen_by_id(self, screen_id: int) -> Screen | None:
+        return await self.db.scalar(select(Screen).where(Screen.id == screen_id))
 
     async def create(self, seat_data: SeatMasterCreate) -> SeatMaster:
         seat = SeatMaster(**seat_data.model_dump())
@@ -37,6 +40,12 @@ class SeatMasterRepository:
             .order_by(SeatMaster.row_label, SeatMaster.column_no)
         )
         return result.scalars().unique().all()
+
+    async def count_by_screen(self, screen_id: int) -> int:
+        result = await self.db.execute(
+            select(func.count(SeatMaster.id)).where(SeatMaster.screen_id == screen_id)
+        )
+        return int(result.scalar_one())
 
     async def get_by_id(self, seat_id: int) -> SeatMaster | None:
         return await self.db.scalar(select(SeatMaster).where(SeatMaster.id == seat_id))

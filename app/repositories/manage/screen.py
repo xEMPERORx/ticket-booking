@@ -1,8 +1,8 @@
 import uuid
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.db_model import venuadmin
-from app.models.db_model import Screen, Theater
+from app.models.db_model import Screen, SeatMaster, Theater
 from app.schema.manage import ScreenCreate
 
 
@@ -41,6 +41,12 @@ class ScreenRepository:
     async def theater_exists(self, theater_id: int) -> bool:
         theater = await self.db.scalar(select(Theater).where(Theater.id == theater_id))
         return theater is not None
+
+    async def count_seats(self, screen_id: int) -> int:
+        result = await self.db.execute(
+            select(func.count(SeatMaster.id)).where(SeatMaster.screen_id == screen_id)
+        )
+        return int(result.scalar_one())
 
     async def update(self, screen: Screen, update_data: dict) -> Screen:
         for key, value in update_data.items():

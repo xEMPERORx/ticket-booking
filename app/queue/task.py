@@ -1,6 +1,8 @@
+import asyncio
 from datetime import datetime
 from datetime import timezone
 from datetime import timedelta
+from typing import Optional
 from jinja2 import Template
 from sqlalchemy import NullPool, select
 from app.models.db_model import Booking, BookingStatus, Show
@@ -11,35 +13,47 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 import redis.asyncio as redis
 from app.settings import Config
 from sqlalchemy.orm import selectinload
-from asgiref.sync import async_to_sync
 from celery import Task
 
-DATABASE_URL = Config.DB_URL
-
-
-engine = create_async_engine(DATABASE_URL,echo=True, poolclass=NullPool)
-AsyncSessionLocal = async_sessionmaker(engine)
-redis_client = redis.Redis(
-        host=Config.REDIS_HOST,
-        port=Config.REDIS_PORT,
-        db=0,
-        decode_responses=True
-    )
-
-
 class AsyncDBTask(Task):
-    """
-    Base task that handles the async event loop and
-    provides a database session automatically.
-    """
+    _loop = None
+    _engine = None
+    _sessionmaker = None
+    _redis_client = None
+
+    @property
+    def loop(self):
+        cls = type(self)
+        if cls._loop is None or cls._loop.is_closed():
+            cls._loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(cls._loop)
+        return cls._loop
+
+    @property
+    def sessionmaker(self):
+        cls = type(self)
+        if cls._sessionmaker is None:
+            cls._engine = create_async_engine(Config.DB_URL, echo=True, poolclass=NullPool)
+            cls._sessionmaker = async_sessionmaker(cls._engine)
+        return cls._sessionmaker
+
+    @property
+    def redis_client(self):
+        cls = type(self)
+        if cls._redis_client is None:
+            cls._redis_client = redis.from_url(
+                Config.REDIS_URL,
+                decode_responses=True,
+            )
+        return cls._redis_client
+
     def __call__(self, *args, **kwargs):
         async def _run_with_session():
-            async with AsyncSessionLocal() as session:
-                return await self.run(session, *args, **kwargs)
-        return async_to_sync(_run_with_session)()
+            async with self.sessionmaker() as db:
+                return await self.run(db, *args, **kwargs)
 
-@app.task(base=AsyncDBTask, name="send_email_bg")
-async def send_email_bg(session, recipients: list[str], subject: str, body: str):
+        return self.loop.run_until_complete(_run_with_session())
+async def _send_email_bg(recipients: list[str], subject: str, body: str):
     try:
         message = create_message(
             recipients=recipients,
@@ -50,6 +64,11 @@ async def send_email_bg(session, recipients: list[str], subject: str, body: str)
         return f"Email sent to {recipients}"
     except Exception as e:
         return f"Failed to send email: {e}"
+
+
+@app.task(name="send_email_bg")
+def send_email_bg(recipients: list[str], subject: str, body: str):
+    return asyncio.run(_send_email_bg(recipients, subject, body))
 
 
 HTML_TEMPLATE = """
@@ -65,16 +84,16 @@ HTML_TEMPLATE = """
                 </html>
                 """
 
-@app.task(base=AsyncDBTask, bind=True, name="send_reminder", max_retries=3)
-async def send_reminder(self, session, booking_id: int, hours_before: int = None):
+async def _send_reminder(db, booking_id: int, hours_before: Optional[int] = None):
     if hours_before is None:
         return "No hour provided"
     redis_key = f"reminder:{hours_before}h:{booking_id}"
-
-    if not await redis_client.set(redis_key, "sent", nx=True, ex=172800):
-        return f"Already processed: {booking_id}"
+    redis_client = AsyncDBTask().redis_client
 
     try:
+        if not await redis_client.set(redis_key, "sent", nx=True, ex=172800):
+            return f"Already processed: {booking_id}"
+
         stmt = (
             select(Booking)
             .options(
@@ -83,7 +102,7 @@ async def send_reminder(self, session, booking_id: int, hours_before: int = None
             )
             .where(Booking.id == booking_id)
         )
-        result = await session.execute(stmt)
+        result = await db.execute(stmt)
         booking = result.scalar_one_or_none()
 
         if not booking or booking.status != BookingStatus.CONFIRMED:
@@ -108,13 +127,20 @@ async def send_reminder(self, session, booking_id: int, hours_before: int = None
         await mail_config.mail.send_message(message)
         return f"Success: {booking.user.email}"
 
-    except Exception as exc:
+    except Exception:
         await redis_client.delete(redis_key)
+        raise
+
+
+@app.task(base=AsyncDBTask, bind=True, name="send_reminder", max_retries=3)
+async def send_reminder(self, db, booking_id: int, hours_before: Optional[int] = None):
+    try:
+        return await _send_reminder(db, booking_id, hours_before)
+    except Exception as exc:
         raise self.retry(exc=exc)
 
 
-@app.task(base=AsyncDBTask, name="trigger_reminder_checks")
-async def trigger_reminder_checks(session, hours_before: int=None):
+async def _trigger_reminder_checks(db, hours_before: Optional[int] = None):
     if hours_before is None:
         return "No hour provided"
 
@@ -134,10 +160,15 @@ async def trigger_reminder_checks(session, hours_before: int=None):
             Booking.status == BookingStatus.CONFIRMED
         )
     )
-    result = await session.execute(stmt)
+    result = await db.execute(stmt)
     booking_ids = result.scalars().all()
 
     for b_id in booking_ids:
-        send_reminder.delay(b_id, hours_before)
+        app.send_task("send_reminder", args=[b_id, hours_before])
 
     return f"Queued {len(booking_ids)}"
+
+
+@app.task(base=AsyncDBTask, name="trigger_reminder_checks")
+async def trigger_reminder_checks(db, hours_before: Optional[int] = None):
+    return await _trigger_reminder_checks(db, hours_before)

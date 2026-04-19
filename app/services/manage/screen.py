@@ -46,6 +46,14 @@ class ScreenService:
         db_screen = await self.get_screen_by_id(screen_id)
         update_data = screen_data.model_dump(exclude_unset=True)
 
+        if "capacity" in update_data and update_data["capacity"] is not None:
+            seat_count = await self.repo.count_seats(screen_id)
+            if update_data["capacity"] < seat_count:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Screen capacity cannot be lower than the number of existing seats",
+                )
+
         try:
             return await self.repo.update(db_screen, update_data)
         except Exception as e:

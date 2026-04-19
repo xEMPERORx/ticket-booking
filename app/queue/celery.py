@@ -7,7 +7,6 @@ app = Celery(
     backend=Config.REDIS_URL
 )
 
-app.loader.override_backends['asyncio'] = 'celery_pool_asyncio.pool:TaskPool'
 app.autodiscover_tasks(['app.queue.task'])
 app.config_from_object("app.settings")
 

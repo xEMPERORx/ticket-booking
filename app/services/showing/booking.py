@@ -5,6 +5,7 @@ from fastapi import HTTPException
 import redis.asyncio as redis
 from app.repositories.showing.booking import BookingRepository
 from app.services.ticket_mail import send_booking_mail
+from app.services.showing.pricing import calculate_total_amount
 
 
 class BookingService:
@@ -96,6 +97,7 @@ class BookingService:
 
             show_payload = await self.repo.get_show_mail_payload(show_id)
             start_time, price, movie_title = show_payload
+            total_amount = calculate_total_amount(price, len(normalized_seat_numbers))
 
             await self.repo.update_idempotency_success(x_idempotency_key, new_booking.id)
 
@@ -133,7 +135,7 @@ class BookingService:
                 movie_title=movie_title,
                 show_time=formatted_time,
                 seat_number=", ".join(normalized_seat_numbers),
-                price=float(price)
+                price=float(total_amount)
             )
         except Exception as ex:
             raise HTTPException(status_code=404,detail={ex})

@@ -26,6 +26,7 @@ from app.services.payment_gateway import (
     validate_wallet_pin,
 )
 from app.services.showing.booking import BookingService
+from app.services.showing.pricing import calculate_total_amount
 from app.services.ui_templates import (
     render_booking_success_page,
     render_payment_cancel_page,
@@ -127,14 +128,14 @@ async def initiate_payment(
         str(user.id),
     )
 
-    amount = float(base_price) * len(normalized_seat_numbers)
+    amount = calculate_total_amount(base_price, len(normalized_seat_numbers))
     session_id = f"pay_sess_{uuid.uuid4().hex}"
     session_data = {
         "user_id": str(user.id),
         "show_id": payload.show_id,
         "seat_numbers": normalized_seat_numbers,
         "locked_show_seat_ids": locked_show_seat_ids,
-        "amount": amount,
+        "amount": float(amount),
         "movie_title": movie_title,
         "show_time": show.start_time.strftime("%A, %d %b at %I:%M %p"),
         "status": "pending",
@@ -144,7 +145,7 @@ async def initiate_payment(
     return {
         "session_id": session_id,
         "payment_url": f"/mock-payment-gui?session_id={session_id}",
-        "amount": amount,
+        "amount": float(amount),
     }
 
 

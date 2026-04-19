@@ -1,5 +1,4 @@
 from datetime import datetime
-from decimal import Decimal
 
 import redis.asyncio as redis
 from fastapi import HTTPException
@@ -8,6 +7,7 @@ from app.models.db_model import EventFormat
 from app.repositories.showing.event_booking import EventBookingRepository
 from app.schema.event import EventSeatBookingCreate, EventSectionBookingCreate
 from app.services.ticket_mail import send_event_seated_mail, send_event_section_mail
+from app.services.showing.pricing import calculate_total_amount
 
 
 class EventBookingService:
@@ -59,7 +59,7 @@ class EventBookingService:
         start_time, end_time, base_price, event_title, venue_name, event_type, event_format = await self.repo.get_event_show_payload(
             booking_data.event_show_id
         )
-        total_amount = Decimal(str(section.price)) * booking_data.quantity
+        total_amount = calculate_total_amount(section.price, booking_data.quantity)
 
         try:
             booking = await self.repo.create_section_booking(
@@ -141,7 +141,7 @@ class EventBookingService:
         if base_price is None:
             raise HTTPException(status_code=400, detail="base_price is required for seated event booking")
 
-        total_amount = Decimal(str(base_price)) * len(booking_data.seat_numbers)
+        total_amount = calculate_total_amount(base_price, len(booking_data.seat_numbers))
 
         try:
             booking = await self.repo.create_seated_booking(
