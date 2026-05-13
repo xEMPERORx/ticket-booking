@@ -17,11 +17,11 @@ class Settings(BaseSettings):
     MAIL_SSL_TLS: bool = False
     USE_CREDENTIALS: bool = True
     VALIDATE_CERTS: bool = True
-    DOMAIN: str
+    DOMAIN: str = "localhost:8000"
+    CORS_ORIGINS: str = "http://localhost:3000,http://localhost:8000"
     REDIS_HOST :str
     REDIS_PORT:int
     REDIS_URL :str
-    ELASTICSEARCH_URL:str
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
     GOOGLE_REDIRECT_URI: str = "http://localhost:8000/auth/google/callback"
@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     GOOGLE_AUTH_URI: str = "https://accounts.google.com/o/oauth2/v2/auth"
     GOOGLE_TOKEN_URI: str = "https://oauth2.googleapis.com/token"
     GOOGLE_USERINFO_URI: str = "https://openidconnect.googleapis.com/v1/userinfo"
-    beat_dburi :str
+    beat_dburi :str = ""
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

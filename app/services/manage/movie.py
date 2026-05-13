@@ -1,5 +1,4 @@
 from fastapi import HTTPException
-from app.core.esclient import es_client
 from app.models.db_model import Movie
 from app.repositories.manage.movie import MovieRepository
 from app.schema.manage import MovieCreate, MovieUpdate
@@ -12,29 +11,6 @@ class MovieService:
     async def create_movie(self, movie_data: MovieCreate) -> Movie:
         """Business logic for adding a movie record"""
         new_movie = await self.repo.create(movie_data)
-
-        try:
-            movie_doc = {
-                "id": new_movie.id,
-                "type": "movie",
-                "name": new_movie.title,
-                "genre": new_movie.genre,
-                "rating": new_movie.rating,
-                "language": new_movie.language,
-                "created_at": new_movie.created_at.isoformat() if hasattr(new_movie, 'created_at') else None
-            }
-
-            await es_client.index(
-                index="search_index",
-                id=f"movie_{new_movie.id}",
-                document=movie_doc,
-                refresh=True
-            )
-
-        except Exception as e:
-
-            print(f"Failed to index movie in Elasticsearch: {e}")
-
         return new_movie
 
 
